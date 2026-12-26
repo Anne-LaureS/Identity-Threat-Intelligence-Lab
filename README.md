@@ -5,7 +5,7 @@
 ![STIX](https://img.shields.io/badge/STIX_2.1-4B0082?logoColor=white)
 ![Wazuh](https://img.shields.io/badge/Wazuh-3585F9?logoColor=white)
 ![AbuseIPDB](https://img.shields.io/badge/AbuseIPDB-FF5722?logoColor=white)
-![AlienVault OTX](https://img.shields.io/badge/AlienVault_OTX-00C7B7?logoColor=white)
+![AlienVault OTX](https://img.shields.io/badge/AlienVault_OTX_(prévu)-00C7B7?logoColor=white)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 ---
@@ -55,9 +55,9 @@ flowchart LR
 
 1. [Concepts CTI utilisés](#-1-concepts-cti-utilisés)
 2. [Architecture cible](#️-2-architecture-cible)
-3. [Mode opératoire](#️-3-mode-opératoire)
-4. [Structure du repo](#️-4-structure-du-repo)
-5. [Prérequis](#-5-prérequis)
+3. [Structure du repo](#️-3-structure-du-repo)
+4. [Prérequis](#-4-prérequis)
+5. [Mode opératoire](#️-5-mode-opératoire)
 6. [État d'avancement](#-6-état-davancement)
 
 ---
@@ -171,7 +171,7 @@ flowchart TB
   classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
 ```
 
-**Format de sortie** (un élément, obtenu avec la démonstration de la section 3) :
+**Format de sortie** (un élément, obtenu avec la démonstration de la section 5) :
 
 ```json
 {
@@ -217,7 +217,46 @@ Governance Roadmap.
 
 ---
 
-# ▶️ 3. Mode opératoire
+# 🗂️ 3. Structure du repo
+
+```
+Identity-Threat-Intelligence-Lab/
+├── README.md
+├── LICENSE
+├── assets/           # illustrations
+├── src/
+│   ├── normalize.py  # 1. alerte Wazuh -> format unique
+│   ├── enrich.py     # 2. réputation de l'IP (AbuseIPDB)
+│   ├── rating.py     # 3. notation Admiralty, Pyramid of Pain
+│   ├── identity.py   # 4. rôles et privilèges du compte
+│   └── pipeline.py   # 5. enchaînement et export JSON
+├── examples/         # alertes, identités et réponses fictives
+├── tests/            # python3 -m unittest discover -s tests
+└── docs/             # notes complémentaires (sources CTI, méthodologie)
+```
+
+---
+
+# ✅ 4. Prérequis
+
+Chaque niveau du mode opératoire ajoute un besoin au précédent.
+
+| Niveau | Ce qu'il faut |
+|---|---|
+| 1. Démonstration | Git et Python 3.11 ou plus, sous Linux ou WSL. Aucune bibliothèque à installer |
+| 2. AbuseIPDB | Une clé API gratuite [AbuseIPDB](https://www.abuseipdb.com/), toujours en variable d'environnement et jamais commitée |
+| 3. Vraies alertes | Une instance Wazuh qui produit des alertes, ici celle de [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) |
+
+Une clé [AlienVault OTX](https://otx.alienvault.com/) sera nécessaire plus tard (voir « Seconde source
+prévue »). Elle ne sert pas aujourd'hui.
+
+⚠️ Aucune IP ni aucun indicateur réel issu d'une source commerciale ou payante ne sera commité dans
+`examples/` : uniquement des valeurs de démonstration (RFC 5737, `203.0.113.0/24` etc.) ou des
+indicateurs déjà publics et dépréciés.
+
+---
+
+# ▶️ 5. Mode opératoire
 
 ## Comment ça marche, sur un exemple
 
@@ -234,8 +273,6 @@ premier* :
 | 5. Exporter | Qui peut recevoir le résultat ? | JSON marqué TLP |
 
 ## Niveau 1 : la démonstration (sans clé ni cluster)
-
-Il faut Git et Python 3.11 ou plus. Aucune bibliothèque à installer. Commandes pour Linux ou WSL.
 
 ```bash
 git clone https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab.git
@@ -330,38 +367,16 @@ Il faut le cluster de
 
 ---
 
-# 🗂️ 4. Structure du repo
+## Seconde source prévue : AlienVault OTX
 
-```
-Identity-Threat-Intelligence-Lab/
-├── README.md
-├── LICENSE
-├── assets/           # illustrations
-├── src/
-│   ├── normalize.py  # 1. alerte Wazuh -> format unique
-│   ├── enrich.py     # 2. réputation de l'IP (AbuseIPDB)
-│   ├── rating.py     # 3. notation Admiralty, Pyramid of Pain
-│   ├── identity.py   # 4. rôles et privilèges du compte
-│   └── pipeline.py   # 5. enchaînement et export JSON
-├── examples/         # alertes, identités et réponses fictives
-├── tests/            # python3 -m unittest discover -s tests
-└── docs/             # notes complémentaires (sources CTI, méthodologie)
-```
+[AlienVault OTX](https://otx.alienvault.com/) est une plateforme communautaire de partage
+d'indicateurs. Elle n'est **pas encore codée** et trois raisons justifient son ajout :
 
----
-
-# ✅ 5. Prérequis
-
-- Une instance Wazuh produisant déjà des alertes réelles (celle de
-  [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab)).
-- Une clé API gratuite [AbuseIPDB](https://www.abuseipdb.com/) et/ou
-  [AlienVault OTX](https://otx.alienvault.com/) : jamais commitées, toujours en variable
-  d'environnement.
-- Python 3.11+.
-
-⚠️ Aucune IP, aucun indicateur réel issu d'une source commerciale/payante ne sera commité dans
-`examples/` : uniquement des valeurs de démonstration (RFC 5737, `203.0.113.0/24` etc.) ou des
-indicateurs déjà publics et dépréciés.
+- **Recouper** : la note Admiralty `1` (« confirmée par d'autres sources ») est impossible avec la seule
+  AbuseIPDB. Il faut une seconde source indépendante.
+- **Contextualiser** : AbuseIPDB dit qu'une IP a été signalée. OTX regroupe les indicateurs par
+  campagne (les « pulses ») et peut les rattacher à des techniques MITRE ATT&CK.
+- **Monter dans la Pyramid of Pain** : OTX couvre aussi les domaines et les hash, pas seulement les IP.
 
 ---
 
