@@ -1,0 +1,5 @@
+# Sorties du pipeline et données réelles : jamais publiées
+out/
+alerte-reelle*
+.env
+__pycache__/

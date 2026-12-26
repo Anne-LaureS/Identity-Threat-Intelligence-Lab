@@ -1,0 +1,4 @@
+{
+  "demo-admin": { "privileged": true, "roles": ["domain-admin"] },
+  "demo-user": { "privileged": false, "roles": ["standard-user"] }
+}
