@@ -16,7 +16,8 @@ const EN = {
   "Construit sur un lab IAM et SOC.": "Built on an IAM and SOC lab.",
   "La détection : Wazuh, Suricata, WAF et journal Okta.": "Detection: Wazuh, Suricata, WAF and Okta system log.",
   "Les identités, leurs droits et leur niveau de risque.": "Identities, their rights and their risk level.",
-  "Le croisement des deux avec le renseignement sur la menace.": "Both combined with threat intelligence.",
+  "Le croisement de ces sources avec le renseignement sur la menace.": "All of these combined with threat intelligence.",
+  "Les comptes techniques, leur propriétaire et leur revue.": "Technical accounts, their owner and their review.",
   "Voir le dépôt": "View the repository", "Honnête sur ce que c'est.": "Honest about what it is.",
   "Un lab expérimental, pas un produit en exploitation.": "An experimental lab, not a production product.",
   "Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.": "The alerts shown are documented detections, rebuilt in Wazuh format.",
@@ -62,7 +63,7 @@ const EN = {
   "Journal Okta réel, semaine du 23 au 29/11/2026": "Real Okta log, week of 23 to 29 November 2026",
   "Test purple team depuis Kali_PURPLE": "Purple team test from Kali_PURPLE",
   "curl lancé depuis Kali_PURPLE, sid 9000010 et 9000011": "curl run from Kali_PURPLE, sid 9000010 and 9000011",
-  "Identités issues d'IAM-Governance-Roadmap": "Identities from IAM-Governance-Roadmap",
+  "Personnes et comptes techniques": "People and technical accounts",
   "Chercher un nom, un compte ou un département": "Search a name, account or department", "Chercher": "Search",
   "Comptes à privilèges seulement": "Privileged accounts only", "Compte": "Account", "Département": "Department",
   "Privilèges": "Privileges", "Risque": "Risk", "oui": "yes", "Aucune identité ne correspond.": "No matching identity.",
@@ -136,6 +137,9 @@ const EN = {
   "6. Traiter": "6. Handle",
   "Suivre l'alerte, préparer la commande et garder la trace.": "Track the alert, prepare the command and keep a record.",
   "Le board n'exécute rien. Les commandes proposées ne sont pas encore testées.": "The board runs nothing. The suggested commands are not tested yet.",
+  "Application de service Okta": "Okta service application",
+  "Propriétaire : Lucas Baron": "Owner: Lucas Baron",
+  "Revue des accès : Conforme": "Access review: compliant",
 };
 const LANG = (() => {
   const asked = new URLSearchParams(location.search).get("lang");

@@ -165,7 +165,7 @@ const TABS = {
       <article class="panel" id="detail" aria-live="polite"></article>
     </div>`],
   identites: ["Identités", () => `
-    <section class="panel"><h2>Identités issues d'IAM-Governance-Roadmap</h2>
+    <section class="panel"><h2>Personnes et comptes techniques</h2>
       <input id="search" type="search" placeholder="Chercher un nom, un compte ou un département" aria-label="Chercher">
       <label><input id="privileged" type="checkbox"> Comptes à privilèges seulement</label>
       <div id="people"></div></section>`],
@@ -215,7 +215,7 @@ function showPeople() {
     .filter((p) => (!only || p.privileged) && `${p.login} ${p.name} ${p.department}`.toLowerCase().includes(text))
     .sort((a, b) => b.alerts - a.alerts || b.governance_score - a.governance_score)
     .map((p) => `<tr><td><b>${esc(p.login)}</b><small>${esc(p.name)}</small></td><td>${esc(p.department)}</td>
-      <td>${p.privileged ? "oui" : ""}</td><td>${esc(p.level)} (${p.governance_score})</td><td>${p.alerts || ""}</td></tr>`);
+      <td>${p.privileged ? "oui" : ""}</td><td>${p.level ? `${esc(p.level)} (${p.governance_score})` : "-"}</td><td>${p.alerts || ""}</td></tr>`);
   document.getElementById("people").innerHTML = rows.length
     ? table(["Compte", "Département", "Privilèges", "Risque", "Alertes"], rows)
     : "<p>Aucune identité ne correspond.</p>";

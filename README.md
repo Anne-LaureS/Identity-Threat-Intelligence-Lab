@@ -18,14 +18,17 @@
 
 ### *Enrichir les alertes de détection par la Threat Intelligence, pour prioriser le risque identitaire*
 
-Ce lab prolonge deux projets déjà en place :
+Ce lab prolonge trois projets déjà en place :
 
 - [**Kubernetes-Kind-HA-Lab**](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) : la détection
   (SIEM Wazuh, réseau pfSense/Suricata, WAF, Zero Trust Okta) : la source des alertes.
 - [**IAM-Governance-Roadmap**](https://github.com/Anne-LaureS/IAM-Governance-Roadmap) : le scoring du
   risque IAM : la source des identités et, à terme, le consommateur du renseignement produit ici.
 
-Ce repo ne reconstruit ni l'un ni l'autre. Son unique rôle : prendre une alerte de détection, l'enrichir
+- [**IAM-Access-Recertification**](https://github.com/Anne-LaureS/IAM-Access-Recertification) : le registre
+  des comptes techniques : leur propriétaire, leurs droits et le résultat de leur revue.
+
+Ce repo ne reconstruit aucun d'eux. Son unique rôle : prendre une alerte de détection, l'enrichir
 avec du renseignement sur la menace (CTI), la relier à une identité et ses privilèges puis produire un
 résultat exploitable par le scoring existant.
 
@@ -42,7 +45,7 @@ lesquelles menacent un compte à privilèges ou déjà à risque et doivent êtr
 explique chaque point du score, montre quel compte est visé puis accompagne le traitement.
 
 **Ce que le contexte change :** sur les alertes du lab, Wazuh seul en place **5 à égalité** au niveau 12.
-CTI Board en fait ressortir **2**, celles qui visent un compte à privilèges. Le bouton **Wazuh seul**
+CTI Board en fait ressortir **3**, celles qui visent un compte à privilèges. Le bouton **Wazuh seul**
 de l'onglet Alertes montre la différence.
 
 **Traiter l'alerte :**
@@ -62,7 +65,7 @@ d'administrateur. Le suivi reste dans le navigateur.
 | Accueil | Le problème, la méthode et les limites |
 | Vue d'ensemble | Chiffres clés, alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
 | Alertes | File classée ou vue Wazuh seul, fiche (score, traitement, commandes, identité, Diamond Model, MITRE ATT&CK), export STIX et compte rendu |
-| Identités | Les 92 identités d'IAM-Governance-Roadmap, avec recherche et filtre |
+| Identités | Les 92 identités d'IAM-Governance-Roadmap et les comptes techniques, avec recherche et filtre |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
 | Méthode | Calcul du score, réponses possibles, notation Admiralty, Pyramid of Pain, TLP |
 
@@ -329,7 +332,7 @@ Identity-Threat-Intelligence-Lab/
 │   ├── build_board.py # données de CTI Board
 │   ├── commands.py   # commandes proposées à l'analyste
 │   └── export_stix.py # export STIX 2.1
-├── data/             # alertes du lab reconstituées et identités de Governance
+├── data/             # alertes reconstituées, identités de Governance et comptes techniques
 ├── docs/             # CTI Board (ouvrir docs/index.html)
 ├── examples/         # données fictives de démonstration et export STIX du lab
 └── tests/            # python3 -m unittest discover -s tests

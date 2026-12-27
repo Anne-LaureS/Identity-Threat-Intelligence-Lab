@@ -4,6 +4,7 @@
   python3 src/build_board.py --alerts /tmp/alertes.jsonl   # vraies alertes, gardées en local
 """
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -39,6 +40,28 @@ ACTIONS = {
 }
 
 
+def rows(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:  # export PowerShell : avec BOM
+        return list(csv.DictReader(f))
+
+
+def technical_accounts():
+    """Comptes non humains, depuis le registre et la revue d'IAM-Access-Recertification."""
+    review = {r["Identity"].lower(): r for r in rows(ROOT / "data" / "technical-accounts-review.csv")}
+    accounts = {}
+    for account in rows(ROOT / "data" / "technical-accounts.csv"):
+        login = account["SamAccountName"]
+        factors = [f"Propriétaire : {account['Owner']}"] if account["Owner"] else []
+        if login.lower() in review:
+            factors.append(f"Revue des accès : {review[login.lower()]['Risk']}")
+        accounts[login.lower()] = {
+            "login": login, "name": account["Name"], "department": account["Type"], "level": None,
+            "governance_score": None,
+            "privileged": bool(account["Privileges"]) or account["Type"] in ("Admin", "Builtin"),
+            "factors": factors, "origin": "IAM-Access-Recertification"}
+    return accounts
+
+
 def governance_directory(path):
     directory = {}
     for person in json.loads(path.read_text(encoding="utf-8"))["identities"]:
@@ -53,6 +76,9 @@ def governance_directory(path):
         for login in [person["identityId"], *person["accounts"]]:
             directory[login.lower()] = context
     # Compte intégré de Windows : absent du référentiel Governance mais administrateur par nature.
+    # Les personnes déjà connues de Governance gardent leur fiche.
+    for login, account in technical_accounts().items():
+        directory.setdefault(login, {k: v for k, v in account.items() if k != "login"})
     directory.setdefault("administrateur", {
         "name": "Compte intégré Windows", "department": "", "level": None,
         "governance_score": None, "privileged": True,
@@ -80,16 +106,18 @@ def build(alerts=PUBLISHED, tlp="CLEAR"):
 
 
 def identities(events):
-    """Toutes les personnes de Governance, avec le nombre d'alertes qui les visent."""
+    """Personnes de Governance puis comptes techniques, avec le nombre d'alertes qui les visent."""
     path = ROOT / "data" / "governance-identity-risk.json"
     count = {}
     for event in events:
         login = (event["identity"] or "").lower()
         count[login] = count.get(login, 0) + 1
     directory = governance_directory(path)
-    return [{**directory[p["identityId"].lower()], "login": p["identityId"],
-             "alerts": count.get(p["identityId"].lower(), 0)}
-            for p in json.loads(path.read_text(encoding="utf-8"))["identities"]]
+    logins = [p["identityId"] for p in json.loads(path.read_text(encoding="utf-8"))["identities"]]
+    people = {login.lower() for login in logins}
+    logins += [a["login"] for key, a in technical_accounts().items() if key not in people]
+    return [{**directory[login.lower()], "login": login, "alerts": count.get(login.lower(), 0)}
+            for login in logins]
 
 
 def main():
