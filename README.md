@@ -14,8 +14,8 @@
 
 ---
 
-> 🚧 **Lab expérimental, en cours.** L'application CTI Board fonctionne et l'appel à AbuseIPDB a été testé avec une
-> vraie clé. Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.
+> 🚧 **Lab expérimental, en cours.** L'application CTI Board fonctionne et les appels à AbuseIPDB et AlienVault OTX
+> ont été testés avec de vraies clés. Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.
 > Voir « État d'avancement ».
 
 ### *Enrichir les alertes de détection par la Threat Intelligence, pour prioriser le risque identitaire*
@@ -367,6 +367,44 @@ IP qui les attaquent. Le pipeline l'interroge par son API, ce qui demande une cl
    | `erreur : HTTP Error 429…` | Quota atteint |
    | `non_interroge` | IP interne : rien n'a été envoyé |
 
+## Niveau 2 bis : la seconde source, AlienVault OTX (facultatif)
+
+<p align="center">
+  <a href="https://otx.alienvault.com/"><img src="assets/alienvault-otx.png" width="120" alt="Logo AlienVault OTX"></a>
+  <br>
+  <sub>AlienVault OTX : la seconde source, pour recouper</sub>
+</p>
+
+[AlienVault OTX](https://otx.alienvault.com/) est une application web communautaire de partage
+d'indicateurs, regroupés par campagne (les « pulses »). Elle sert à **recouper** : la note Admiralty `1`
+(« confirmée par d'autres sources ») n'est donnée que si OTX confirme une IP déjà notée `2` par
+AbuseIPDB.
+
+1. **Récupérer la clé dans l'application web** :
+   - créer un compte gratuit sur [otx.alienvault.com](https://otx.alienvault.com/) et le confirmer par
+     e-mail ;
+   - une fois connecté, ouvrir les réglages de son compte (**Settings**) ;
+   - copier la valeur **OTX Key** dans un gestionnaire de mots de passe. Comme pour AbuseIPDB, elle ne
+     va ni dans le dépôt ni dans une capture d'écran.
+2. La charger dans le terminal :
+
+   ```bash
+   read -rsp "Clé OTX : " OTX_API_KEY && export OTX_API_KEY
+   ```
+
+3. Vérifier que la source répond :
+
+   ```bash
+   PYTHONPATH=src python3 -c 'from enrich import confirmation; print(confirmation({"value": "8.8.8.8", "scope": "public"}))'
+   ```
+
+   Le résultat attendu est `('ok', {'pulses': 0})` : OTX répond et ne rattache cette adresse à aucune
+   campagne.
+
+Le pipeline ne consulte OTX que si AbuseIPDB a répondu, et seulement pour une IP publique. Pour voir la
+note `1` sans aucune clé, ajouter `--simulate-otx examples/otx-simule.json` à la commande du niveau 1 :
+`credibility` passe de `2` à `1`.
+
 ## Niveau 3 : sur de vraies alertes
 
 Il faut le cluster de
@@ -400,27 +438,12 @@ Il faut le cluster de
 
 ---
 
-## Seconde source : AlienVault OTX
-
-[AlienVault OTX](https://otx.alienvault.com/) est une plateforme communautaire de partage
-d'indicateurs, regroupés par campagne (les « pulses »). Elle sert à **recouper** : la note Admiralty `1`
-(« confirmée par d'autres sources ») n'est donnée que si OTX confirme une IP déjà notée `2` par
-AbuseIPDB.
-
-Elle n'est consultée que si AbuseIPDB a répondu, et seulement pour une IP publique. Pour l'essayer
-sans clé, ajouter `--simulate-otx examples/otx-simule.json` à la commande du niveau 1 : `credibility`
-passe de `2` à `1`. Avec une vraie clé, définir `OTX_API_KEY` comme au niveau 2. Cet appel réel n'a
-pas encore été testé.
-
----
-
 # 🚧 6. État d'avancement
 
 | Étape | Statut |
 |---|---|
 | CTI Board (accueil et cinq onglets, français et anglais) | 🧪 En place avec des alertes reconstituées, vraies alertes à brancher |
 | Normalisation d'une alerte Wazuh | 🧪 Écrit, à tester sur une alerte réelle |
-| AlienVault OTX (seconde source) | 🧪 Écrit et testé sur réponses simulées, à tester avec une clé |
 | Visite guidée et vidéo de démonstration | ⬜ À faire |
 | Notation Admiralty + position Pyramid of Pain | 🧪 Écrit, seuils à ajuster sur des réponses réelles |
 | Corrélation identité | 🧪 Branchée sur les identités de Governance dans CTI Board, Okta en direct à faire |

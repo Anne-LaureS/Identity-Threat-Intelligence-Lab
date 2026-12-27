@@ -20,7 +20,7 @@ const EN = {
   "Voir le dépôt": "View the repository", "Honnête sur ce que c'est.": "Honest about what it is.",
   "Un lab expérimental, pas un produit en exploitation.": "An experimental lab, not a production product.",
   "Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.": "The alerts shown are documented detections, rebuilt in Wazuh format.",
-  "Deux sources externes : AbuseIPDB et AlienVault OTX. L'appel réel à OTX reste à tester.": "Two external sources: AbuseIPDB and AlienVault OTX. The live OTX call is still to be tested.",
+  "Deux sources externes : AbuseIPDB et AlienVault OTX. Les deux appels ont été testés avec de vraies clés.": "Two external sources: AbuseIPDB and AlienVault OTX. Both calls were tested with real keys.",
   "Les barèmes du score sont des choix de ce lab, pas une norme.": "The scoring weights are this lab's choices, not a standard.",
   "Alertes :": "Alerts:", "(détections documentées, reconstituées) · Identités :": "(documented detections, rebuilt) · Identities:",
   "Vue d'ensemble": "Overview", "Alertes": "Alerts", "Identités": "Identities", "Indicateurs": "Indicators", "Méthode": "Method",
