@@ -49,7 +49,9 @@ chaque point du score et montre quel compte est visé.
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
 | Méthode | Calcul du score, notation Admiralty, Pyramid of Pain, TLP |
 
-**L'ouvrir** (français et anglais, sans installation ni serveur) :
+### 👉 [Ouvrir CTI Board en ligne](https://anne-laures.github.io/Identity-Threat-Intelligence-Lab/)
+
+Français et anglais. Pour l'ouvrir sur sa machine, sans installation ni serveur :
 
 ```bash
 git clone https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab.git
