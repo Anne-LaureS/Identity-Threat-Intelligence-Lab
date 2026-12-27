@@ -104,11 +104,10 @@ Intelligence.
 Chaque évènement de détection relie 4 éléments :
 
 ```mermaid
-flowchart TB
-  A["Adversaire"] --- I["Infrastructure"]
-  I --- C["Capacité"]
-  C --- Vi["Victime"]
-  Vi --- A
+%%{init: {"flowchart":{"nodeSpacing":10,"rankSpacing":30,"padding":6}, "themeVariables":{"fontSize":"12px"}}}%%
+flowchart LR
+  A["Adversaire"] --- I["Infrastructure"] --- Vi["Victime"]
+  A --- C["Capacité"] --- Vi
 ```
 
 - **Adversaire** : qui attaque (souvent inconnu au départ).
