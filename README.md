@@ -408,12 +408,13 @@ note `1` sans aucune clé, ajouter `--simulate-otx examples/otx-simule.json` à 
 Il faut le cluster de
 [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) démarré.
 
-1. Récupérer la dernière alerte `100201` de chaque manager :
+1. Récupérer les dernières alertes du lab sur chaque manager :
 
    ```bash
    for p in master worker; do
      kubectl exec -n wazuh wazuh-manager-$p-0 -- \
-       grep '"id":"100201"' /var/ossec/logs/alerts/alerts.json | tail -1
+       grep -E '"id":"(100201|100211|100212|100303|100304|100312|100313|100401|100502)"' \
+       /var/ossec/logs/alerts/alerts.json | tail -10
    done > /tmp/alerte-reelle.jsonl
    ```
 
@@ -431,6 +432,16 @@ Il faut le cluster de
    python3 src/pipeline.py /tmp/alerte-reelle.jsonl \
      --identities ~/identites-lab.json --out out/enrichi.json
    ```
+
+4. Les voir dans CTI Board, depuis la racine du dépôt :
+
+   ```bash
+   python3 src/build_board.py --alerts /tmp/alerte-reelle.jsonl
+   ```
+
+   Ouvrir ensuite `docs/index.html` sur sa machine : le pied de page indique « Données locales ». Ces
+   alertes sont écrites dans `docs/data/local.js`, ignoré par Git : elles ne sont jamais publiées.
+   Supprimer ce fichier pour revenir aux données du lab.
 
 ⚠️ Une IP de lab privée n'est pas envoyée à AbuseIPDB : `non_interroge` est alors le résultat normal.
 

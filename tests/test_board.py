@@ -24,5 +24,12 @@ class BoardTest(unittest.TestCase):
         self.assertTrue(all(e["source"] is None for e in EVENTS.values()))
 
 
+class RealAlertTest(unittest.TestCase):
+    def test_raw_wazuh_alert_has_no_origin_field(self):
+        events = build(Path(__file__).resolve().parent.parent / "examples" / "alertes-wazuh.jsonl", "AMBER")
+        self.assertEqual({e["origin"]["repo"] for e in events}, {"Wazuh"})
+        self.assertEqual({e["tlp"] for e in events}, {"AMBER"})
+
+
 if __name__ == "__main__":
     unittest.main()

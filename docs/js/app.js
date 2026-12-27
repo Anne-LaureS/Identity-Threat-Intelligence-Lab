@@ -1,6 +1,9 @@
 const events = window.CTI_EVENTS || [];
 const people = window.CTI_IDENTITIES || [];
 const view = document.getElementById("view");
+if (window.CTI_LOCAL) {
+  document.querySelector("footer").innerHTML = "<b>Données locales</b> : alertes exportées de Wazuh · Identités : <b>IAM-Governance-Roadmap</b> · TLP:AMBER";
+}
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tone = (score) => (score >= 15 ? "high" : score >= 12 ? "mid" : "low");
 const steps = (list, active) => `<div class="steps">${list.map((s) => `<span class="${s === active ? "on" : ""}">${s}</span>`).join("")}</div>`;

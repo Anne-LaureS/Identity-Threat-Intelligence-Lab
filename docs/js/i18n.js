@@ -22,6 +22,8 @@ const EN = {
   "Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.": "The alerts shown are documented detections, rebuilt in Wazuh format.",
   "Deux sources externes : AbuseIPDB et AlienVault OTX. Les deux appels ont été testés avec de vraies clés.": "Two external sources: AbuseIPDB and AlienVault OTX. Both calls were tested with real keys.",
   "Les barèmes du score sont des choix de ce lab, pas une norme.": "The scoring weights are this lab's choices, not a standard.",
+  "Données locales": "Local data", ": alertes exportées de Wazuh · Identités :": ": alerts exported from Wazuh · Identities:",
+  "Alerte exportée du SIEM": "Alert exported from the SIEM", "· TLP:AMBER": "· TLP:AMBER",
   "Alertes :": "Alerts:", "(détections documentées, reconstituées) · Identités :": "(documented detections, rebuilt) · Identities:",
   "Vue d'ensemble": "Overview", "Alertes": "Alerts", "Identités": "Identities", "Indicateurs": "Indicators", "Méthode": "Method",
   "alertes": "alerts", "à traiter en premier": "to handle first", "sur un compte à privilèges": "on a privileged account", "identités suivies": "identities tracked",

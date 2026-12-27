@@ -1,5 +1,6 @@
 # Sorties du pipeline et données réelles : jamais publiées
 out/
+docs/data/local.js
 alerte-reelle*
 .env
 __pycache__/

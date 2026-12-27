@@ -1,7 +1,9 @@
 """Produit les données de CTI Board à partir des alertes du lab et de Governance.
 
-  python3 src/build_board.py
+  python3 src/build_board.py                               # données publiées du lab
+  python3 src/build_board.py --alerts /tmp/alertes.jsonl   # vraies alertes, gardées en local
 """
+import argparse
 import json
 from pathlib import Path
 
@@ -38,14 +40,19 @@ def governance_directory(path):
     return directory
 
 
-def build():
+# Une alerte sortie de Wazuh ne porte pas de champ « origin ».
+FROM_SIEM = {"repo": "Wazuh", "detail": "Alerte exportée du SIEM"}
+PUBLISHED = ROOT / "data" / "alertes-lab.jsonl"
+
+
+def build(alerts=PUBLISHED, tlp="CLEAR"):
     directory = governance_directory(ROOT / "data" / "governance-identity-risk.json")
     events = []
-    with open(ROOT / "data" / "alertes-lab.jsonl", encoding="utf-8") as f:
+    with open(alerts, encoding="utf-8") as f:
         for line in filter(str.strip, f):
             alert = json.loads(line)
-            event = process(alert, directory, tlp="CLEAR")
-            event.update(origin=alert["origin"], priority=priority(event),
+            event = process(alert, directory, tlp=tlp)
+            event.update(origin=alert.get("origin", FROM_SIEM), priority=priority(event),
                          kill_chain=KILL_CHAIN.get(event["rule"]["id"]))
             events.append(event)
     return sorted(events, key=lambda e: e["priority"]["score"], reverse=True)
@@ -65,12 +72,22 @@ def identities(events):
 
 
 def main():
-    out = ROOT / "docs" / "data" / "cti-board.js"
-    events = build()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--alerts", help="alertes Wazuh réelles, une par ligne")
+    args = parser.parse_args()
+    # Les données réelles vont dans un fichier ignoré par Git, marqué AMBER : jamais publiées.
+    if args.alerts:
+        out, events = ROOT / "docs" / "data" / "local.js", build(args.alerts, "AMBER")
+    else:
+        out, events = ROOT / "docs" / "data" / "cti-board.js", build()
+    if not events:
+        raise SystemExit("Aucune alerte dans ce fichier : rien n'a été modifié.")
     content = {"CTI_EVENTS": events, "CTI_IDENTITIES": identities(events)}
+    if args.alerts:
+        content["CTI_LOCAL"] = True
     out.write_text("".join(f"window.{name} = {json.dumps(value, indent=1, ensure_ascii=False)};\n"
                            for name, value in content.items()), encoding="utf-8")
-    print(f"{len(events)} alertes et {len(content['CTI_IDENTITIES'])} identités écrites")
+    print(f"{len(events)} alertes et {len(content['CTI_IDENTITIES'])} identités écrites dans {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
