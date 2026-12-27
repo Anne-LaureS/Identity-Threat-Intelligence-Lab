@@ -63,3 +63,5 @@ footer b { color:var(--accent); }
 button.btn { background:transparent; font:inherit; font-weight:600; cursor:pointer; }
 button.btn.glow { background:var(--accent); }
 .right { display:flex; gap:8px; align-items:center; }
+
+#stix { margin-bottom: 14px; }

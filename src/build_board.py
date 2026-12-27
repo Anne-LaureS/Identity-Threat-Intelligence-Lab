@@ -102,7 +102,9 @@ def main():
         out, events = ROOT / "docs" / "data" / "cti-board.js", build()
     if not events:
         raise SystemExit("Aucune alerte dans ce fichier : rien n'a été modifié.")
-    content = {"CTI_EVENTS": events, "CTI_IDENTITIES": identities(events)}
+    from export_stix import bundle  # importé ici : export_stix importe déjà ce module
+    content = {"CTI_EVENTS": events, "CTI_IDENTITIES": identities(events),
+               "CTI_STIX": bundle(events, "AMBER" if args.alerts else "CLEAR")}
     if args.alerts:
         content["CTI_LOCAL"] = True
     out.write_text("".join(f"window.{name} = {json.dumps(value, indent=1, ensure_ascii=False)};\n"

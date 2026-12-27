@@ -98,6 +98,7 @@ const EN = {
   "Tenir à jour les règles ModSecurity et corriger l'application visée.": "Keep ModSecurity rules up to date and fix the targeted application.",
   "Vérifier que ce client est attendu, sinon bloquer l'IP.": "Check this client is expected, otherwise block the IP.",
   "Limiter l'accès à l'application aux noms d'hôte attendus.": "Only accept the expected host names on the application.",
+  "Exporter en STIX": "Export to STIX",
 };
 const LANG = (() => {
   const asked = new URLSearchParams(location.search).get("lang");

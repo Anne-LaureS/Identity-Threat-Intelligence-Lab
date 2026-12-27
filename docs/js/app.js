@@ -72,7 +72,7 @@ const TABS = {
     </div>`],
   alertes: ["Alertes", () => `
     <div class="split">
-      <section class="panel"><h2>File d'alertes</h2><ol class="queue">${events.map(card).join("")}</ol></section>
+      <section class="panel"><h2>File d'alertes</h2><button class="btn" id="stix" type="button">Exporter en STIX</button><ol class="queue">${events.map(card).join("")}</ol></section>
       <article class="panel" id="detail" aria-live="polite"></article>
     </div>`],
   identites: ["Identités", () => `
@@ -144,7 +144,17 @@ function route() {
   translate(document.body);
 }
 
+// Le fichier est préparé par src/build_board.py : le navigateur ne fait que l'enregistrer.
+function downloadStix() {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(window.CTI_STIX, null, 1)], { type: "application/json" }));
+  link.download = "cti-board-stix.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 view.addEventListener("click", (event) => {
+  if (event.target.id === "stix") return downloadStix();
   const button = event.target.closest("[data-alert]");
   if (!button) return;
   wanted = Number(button.dataset.alert);

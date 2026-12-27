@@ -382,7 +382,8 @@ renseignement sur la menace, lu par des plateformes comme
 python3 src/export_stix.py
 ```
 
-Le résultat est écrit dans [`examples/cti-board-stix.json`](examples/cti-board-stix.json) :
+Le résultat est écrit dans [`examples/cti-board-stix.json`](examples/cti-board-stix.json). Le bouton
+**Exporter en STIX** de l'onglet Alertes télécharge le même contenu depuis CTI Board.
 
 | Dans CTI Board | Objet STIX |
 |---|---|
