@@ -35,7 +35,21 @@ def source_ip(data):
         return None
 
 
-def account(data):
+# Règles Okta où le compte à protéger est celui qui SUBIT l'action, pas celui qui l'a faite.
+TARGETED = {"100304", "100306", "100313"}  # rôle accordé, MFA retiré, utilisateur supprimé
+
+
+def okta_target(targets):
+    """Première cible qui n'est pas un rôle, depuis « User:Nom (login) | ROLE:... »."""
+    for target in (targets or "").split(" | "):
+        kind, _, name = target.partition(":")
+        if name and kind != "ROLE":
+            login = re.search(r"\(([^()\s]+)\)$", name)
+            return login.group(1) if login else name
+    return None
+
+
+def account(data, rule_id=None):
     """Le compte concerné, rangé différemment selon le type d'évènement."""
     eventdata = data.get("win", {}).get("eventdata", {})
     member = eventdata.get("memberName")
@@ -45,6 +59,8 @@ def account(data):
             return None
         login = re.search(r"\(([^)]+)\)", common_name.group(1))
         return login.group(1) if login else common_name.group(1)
+    if rule_id in TARGETED and okta_target(data.get("okta_targets")):
+        return okta_target(data["okta_targets"])
     return (eventdata.get("targetUserName")
             or data.get("okta", {}).get("actor", {}).get("alternateId"))
 
@@ -60,7 +76,7 @@ def normalize(alert):
                  "description": rule["description"]},
         "host": win.get("system", {}).get("computer") or data.get("dstip"),
         # Une alerte réseau ne porte aucun compte : on laisse vide plutôt que de deviner.
-        "identity": account(data),
+        "identity": account(data, rule["id"]),
         "indicator": source_ip(data),
         "mitre_techniques": rule.get("mitre", {}).get("id", []),
     }

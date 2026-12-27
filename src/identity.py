@@ -13,4 +13,8 @@ def load_directory(path):
 
 def iam_context(username, directory):
     """None si l'alerte n'a pas de compte ou si le compte est inconnu : on ne suppose rien."""
-    return directory.get(username.lower()) if username else None
+    if not username:
+        return None
+    # Okta nomme un compte « login@domaine » : pour le domaine du lab, le login seul suffit.
+    login = username.lower()
+    return directory.get(login) or directory.get(login.removesuffix("@society.local"))
