@@ -309,7 +309,8 @@ Identity-Threat-Intelligence-Lab/
 │   ├── identity.py   # 4. rôles et privilèges du compte
 │   ├── pipeline.py   # 5. enchaînement et export JSON
 │   ├── priority.py   # classement des alertes, point par point
-│   └── build_board.py # données de CTI Board
+│   ├── build_board.py # données de CTI Board
+│   └── export_stix.py # export STIX 2.1
 ├── data/             # alertes du lab reconstituées et identités de Governance
 ├── docs/             # CTI Board (ouvrir docs/index.html)
 ├── examples/         # alertes, identités et réponses fictives
@@ -370,6 +371,35 @@ Deux évènements doivent s'afficher :
 
 - `100201` : `credibility` à `2` et `privileged` à `true`. C'est l'alerte à traiter en premier.
 - `100502` : IP interne (`non_interroge`) et aucun compte, donc `iam_context` à `null`.
+
+## Exporter en STIX 2.1 (sans clé ni cluster)
+
+[STIX](https://oasis-open.github.io/cti-documentation/) est le format standard d'échange du
+renseignement sur la menace, lu par des plateformes comme
+[OpenCTI](https://github.com/OpenCTI-Platform/opencti).
+
+```bash
+python3 src/export_stix.py
+```
+
+Le résultat est écrit dans [`examples/cti-board-stix.json`](examples/cti-board-stix.json) :
+
+| Dans CTI Board | Objet STIX |
+|---|---|
+| Alerte | `incident` |
+| Compte visé | `user-account` |
+| Adresse IP | `ipv4-addr` |
+| Technique MITRE ATT&CK | `attack-pattern` |
+| Que faire | `course-of-action` |
+| Liens entre eux | `relationship` |
+| Diffusion | `marking-definition` (TLP:CLEAR, nommé `white` dans la norme) |
+
+Un `indicator` n'est créé que pour une IP publique jugée suspecte par la source externe. Les alertes
+publiées ne contiennent que des IP internes : le fichier n'en a donc aucun. Il a été contrôlé avec le
+validateur officiel d'OASIS (`stix2-validator`). L'import dans une plateforme reste à essayer.
+
+Sur de vraies alertes, ajouter `--alerts /tmp/alerte-reelle.jsonl` : le fichier part alors dans `out/`,
+ignoré par Git et marqué `AMBER`.
 
 ## Niveau 2 : interroger vraiment AbuseIPDB
 
