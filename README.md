@@ -440,14 +440,15 @@ Il faut le cluster de
 
 # 🚧 6. État d'avancement
 
-| Étape | Statut |
+Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui reste à faire.
+
+| Reste à faire | Aujourd'hui |
 |---|---|
-| CTI Board (accueil et cinq onglets, français et anglais) | 🧪 En place avec des alertes reconstituées, vraies alertes à brancher |
-| Normalisation d'une alerte Wazuh | 🧪 Écrit, à tester sur une alerte réelle |
-| Visite guidée et vidéo de démonstration | ⬜ À faire |
-| Notation Admiralty + position Pyramid of Pain | 🧪 Écrit, seuils à ajuster sur des réponses réelles |
-| Corrélation identité | 🧪 Branchée sur les identités de Governance dans CTI Board, Okta en direct à faire |
-| Export JSON consommé par IAM-Governance-Roadmap | 🧪 Export écrit, lecture côté Roadmap à faire |
+| Afficher de vraies alertes Wazuh dans CTI Board | Les alertes sont reconstituées à partir de détections documentées |
+| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à de vraies alertes |
+| Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
+| Renvoyer le résultat vers IAM-Governance-Roadmap | Le JSON est produit, Governance ne le lit pas encore |
+| Ajouter une visite guidée et une vidéo de démonstration | À venir quand l'application sera plus aboutie |
 
 ---
 
