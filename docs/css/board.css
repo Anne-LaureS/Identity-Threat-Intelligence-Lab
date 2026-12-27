@@ -60,3 +60,6 @@ input[type="search"] { width:min(420px, 100%); margin:0 16px 12px 0; padding:8px
 .steps span.on { background:var(--accent); border-color:var(--accent); color:#04130c; font-weight:600; }
 footer { border-top:1px solid var(--line); padding:16px 24px; text-align:center; font-size:12px; color:var(--muted); }
 footer b { color:var(--accent); }
+button.btn { background:transparent; font:inherit; font-weight:600; cursor:pointer; }
+button.btn.glow { background:var(--accent); }
+.right { display:flex; gap:8px; align-items:center; }

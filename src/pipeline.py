@@ -8,13 +8,13 @@ import argparse
 import json
 from pathlib import Path
 
-from enrich import reputation
+from enrich import confirmation, reputation
 from identity import iam_context, load_directory
 from normalize import normalize
 from rating import RELIABILITY, credibility, pyramid_of_pain
 
 
-def process(alert, directory, simulated=None, tlp="AMBER"):
+def process(alert, directory, simulated=None, tlp="AMBER", otx=None):
     event = normalize(alert)
     status, data = reputation(event["indicator"], simulated)
     source = None
@@ -23,6 +23,12 @@ def process(alert, directory, simulated=None, tlp="AMBER"):
                   "credibility": credibility(data),
                   "confidence_score": data.get("abuseConfidenceScore"),
                   "total_reports": data.get("totalReports")}
+        # En démonstration, aucun appel réel : OTX n'est consulté que sur des réponses fictives.
+        if simulated is None or otx is not None:
+            found = confirmation(event["indicator"], otx)[1]
+            if found:
+                source["credibility"] = credibility(data, found["pulses"])
+                source["confirmation"] = {"name": "AlienVault OTX", "pulses": found["pulses"]}
     return {**event,
             "enrichment_status": status,
             "pyramid_of_pain": pyramid_of_pain(event["indicator"]),
@@ -37,6 +43,7 @@ def main():
     parser.add_argument("alerts", help="fichier d'alertes, une par ligne")
     parser.add_argument("--identities", required=True, help="rôles et privilèges (JSON)")
     parser.add_argument("--simulate", help="réponses AbuseIPDB fictives (JSON)")
+    parser.add_argument("--simulate-otx", help="réponses AlienVault OTX fictives (JSON)")
     # AMBER par défaut : une donnée réelle n'est pas diffusable sans décision explicite.
     parser.add_argument("--tlp", default="AMBER",
                         choices=["RED", "AMBER+STRICT", "AMBER", "GREEN", "CLEAR"])
@@ -47,8 +54,11 @@ def main():
     simulated = None
     if args.simulate:
         simulated = json.loads(Path(args.simulate).read_text(encoding="utf-8"))
+    otx = None
+    if args.simulate_otx:
+        otx = json.loads(Path(args.simulate_otx).read_text(encoding="utf-8"))
     with open(args.alerts, encoding="utf-8") as f:
-        results = [process(json.loads(line), directory, simulated, args.tlp)
+        results = [process(json.loads(line), directory, simulated, args.tlp, otx)
                    for line in f if line.strip()]
 
     text = json.dumps(results, indent=2, ensure_ascii=False)

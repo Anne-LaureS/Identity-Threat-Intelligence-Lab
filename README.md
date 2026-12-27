@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/logo.png" width="640" alt="CTI Board : Threat Intelligence, IAM, Risk">
+  <img src="docs/img/logo.png" width="340" alt="CTI Board : Threat Intelligence, IAM, Risk">
 </p>
 
 # 🔭 Identity-Threat-Intelligence-Lab
@@ -9,14 +9,14 @@
 ![STIX](https://img.shields.io/badge/STIX_2.1-4B0082?logoColor=white)
 ![Wazuh](https://img.shields.io/badge/Wazuh-3585F9?logoColor=white)
 ![AbuseIPDB](https://img.shields.io/badge/AbuseIPDB-FF5722?logoColor=white)
-![AlienVault OTX](https://img.shields.io/badge/AlienVault_OTX_(prévu)-00C7B7?logoColor=white)
+![AlienVault OTX](https://img.shields.io/badge/AlienVault_OTX-00C7B7?logoColor=white)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 ---
 
-> 🚧 **En construction.** Le pipeline fonctionne sur des alertes d'exemple et l'appel à AbuseIPDB
-> a été testé avec une vraie clé. Il reste à le tester sur de vraies alertes Wazuh (voir
-> « État d'avancement »).
+> 🚧 **Lab en cours.** L'application CTI Board fonctionne et l'appel à AbuseIPDB a été testé avec une
+> vraie clé. Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.
+> Voir « État d'avancement ».
 
 ### *Enrichir les alertes de détection par la Threat Intelligence, pour prioriser le risque identitaire*
 
@@ -30,6 +30,33 @@ Ce lab prolonge deux projets déjà en place :
 Ce repo ne reconstruit ni l'un ni l'autre. Son unique rôle : prendre une alerte de détection, l'enrichir
 avec du renseignement sur la menace (CTI), la relier à une identité et ses privilèges puis produire un
 résultat exploitable par le scoring existant.
+
+---
+
+## 🖥️ L'application : CTI Board
+
+**Quelle alerte traiter en premier, et pourquoi ?** CTI Board classe les alertes du lab, explique
+chaque point du score et montre quel compte est visé.
+
+![CTI Board, onglet Alertes : file classée et fiche détaillée](assets/cti-board-alertes.png)
+
+| Écran | Ce qu'on y trouve |
+|---|---|
+| Accueil | Le problème, la méthode et les limites |
+| Vue d'ensemble | Chiffres clés, trois alertes prioritaires, stades de la Kill Chain |
+| Alertes | File classée et fiche : score, identité, Diamond Model, MITRE ATT&CK |
+| Identités | Les 92 identités d'IAM-Governance-Roadmap, avec recherche et filtre |
+| Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
+| Méthode | Calcul du score, notation Admiralty, Pyramid of Pain, TLP |
+
+**L'ouvrir** (français et anglais, sans installation ni serveur) :
+
+```bash
+git clone https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab.git
+```
+
+puis ouvrir `docs/index.html` dans un navigateur. Après une modification des données du dossier
+`data/`, régénérer avec `python3 src/build_board.py`.
 
 ---
 
@@ -154,14 +181,14 @@ flowchart TB
     direction LR
     W["☸️ Wazuh<br/>alerte brute"]:::k8s
     N["🔭 Normalisation<br/>event_id, compte, IOC"]:::aud
-    E["🌐 Enrichissement<br/>AbuseIPDB"]:::aud
+    E["🌐 Enrichissement<br/>AbuseIPDB, OTX"]:::aud
     P["📐 Notation<br/>Admiralty, Pyramid of Pain"]:::aud
     W --> N --> E --> P
   end
   subgraph exploitation[" "]
     direction LR
     I["🪪 Contexte identité<br/>rôles, privilèges"]:::okta
-    J["📄 JSON enrichi<br/>marqué TLP"]:::value
+    J["📄 JSON enrichi<br/>et CTI Board"]:::value
     G["⚖️ IAM-Governance-Roadmap<br/>scoring existant"]:::gov
     I --> J --> G
   end
@@ -230,7 +257,7 @@ Identity-Threat-Intelligence-Lab/
 ├── assets/           # illustrations
 ├── src/
 │   ├── normalize.py  # 1. alerte Wazuh -> format unique
-│   ├── enrich.py     # 2. réputation de l'IP (AbuseIPDB)
+│   ├── enrich.py     # 2. réputation de l'IP (AbuseIPDB, OTX)
 │   ├── rating.py     # 3. notation Admiralty, Pyramid of Pain
 │   ├── identity.py   # 4. rôles et privilèges du compte
 │   ├── pipeline.py   # 5. enchaînement et export JSON
@@ -252,10 +279,8 @@ Chaque niveau du mode opératoire ajoute un besoin au précédent.
 |---|---|
 | 1. Démonstration | Git et Python 3.11 ou plus, sous Linux ou WSL. Aucune bibliothèque à installer |
 | 2. AbuseIPDB | Une clé API gratuite [AbuseIPDB](https://www.abuseipdb.com/), toujours en variable d'environnement et jamais commitée |
+| 2 bis. AlienVault OTX (facultatif) | Une clé API gratuite [AlienVault OTX](https://otx.alienvault.com/), dans la variable `OTX_API_KEY` |
 | 3. Vraies alertes | Une instance Wazuh qui produit des alertes, ici celle de [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) |
-
-Une clé [AlienVault OTX](https://otx.alienvault.com/) sera nécessaire plus tard (voir « Seconde source
-prévue »). Elle ne sert pas aujourd'hui.
 
 ⚠️ Aucune IP ni aucun indicateur réel issu d'une source commerciale ou payante ne sera commité dans
 `examples/` : uniquement des valeurs de démonstration (RFC 5737, `203.0.113.0/24` etc.) ou des
@@ -278,16 +303,6 @@ premier* :
 | 3. Noter | Peut-on le croire ? | `B2` : source généralement fiable, information probablement vraie |
 | 4. Corréler | Que peut faire ce compte ? | Administrateur du domaine |
 | 5. Exporter | Qui peut recevoir le résultat ? | JSON marqué TLP |
-
-## CTI Board : voir le résultat à l'écran
-
-Ouvrir `docs/index.html` dans un navigateur. Une page d'accueil présente le projet, puis l'application (`docs/app.html`) propose cinq onglets. Elle classe les alertes du lab et explique chaque
-score. Les alertes sont des détections documentées dans
-[Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab), reconstituées au format
-Wazuh. Les identités et leur niveau de risque viennent
-d'[IAM-Governance-Roadmap](https://github.com/Anne-LaureS/IAM-Governance-Roadmap).
-
-Après une modification des données : `python3 src/build_board.py`.
 
 ## Niveau 1 : la démonstration (sans clé ni cluster)
 
@@ -384,16 +399,17 @@ Il faut le cluster de
 
 ---
 
-## Seconde source prévue : AlienVault OTX
+## Seconde source : AlienVault OTX
 
 [AlienVault OTX](https://otx.alienvault.com/) est une plateforme communautaire de partage
-d'indicateurs. Elle n'est **pas encore codée** et trois raisons justifient son ajout :
+d'indicateurs, regroupés par campagne (les « pulses »). Elle sert à **recouper** : la note Admiralty `1`
+(« confirmée par d'autres sources ») n'est donnée que si OTX confirme une IP déjà notée `2` par
+AbuseIPDB.
 
-- **Recouper** : la note Admiralty `1` (« confirmée par d'autres sources ») est impossible avec la seule
-  AbuseIPDB. Il faut une seconde source indépendante.
-- **Contextualiser** : AbuseIPDB dit qu'une IP a été signalée. OTX regroupe les indicateurs par
-  campagne (les « pulses ») et peut les rattacher à des techniques MITRE ATT&CK.
-- **Monter dans la Pyramid of Pain** : OTX couvre aussi les domaines et les hash, pas seulement les IP.
+Elle n'est consultée que si AbuseIPDB a répondu, et seulement pour une IP publique. Pour l'essayer
+sans clé, ajouter `--simulate-otx examples/otx-simule.json` à la commande du niveau 1 : `credibility`
+passe de `2` à `1`. Avec une vraie clé, définir `OTX_API_KEY` comme au niveau 2. Cet appel réel n'a
+pas encore été testé.
 
 ---
 
@@ -402,6 +418,8 @@ d'indicateurs. Elle n'est **pas encore codée** et trois raisons justifient son 
 | Étape | Statut |
 |---|---|
 | Normalisation d'une alerte Wazuh | 🧪 Écrit, à tester sur une alerte réelle |
+| AlienVault OTX (seconde source) | 🧪 Écrit et testé sur réponses simulées, à tester avec une clé |
+| Visite guidée et vidéo de démonstration | ⬜ À faire |
 | Notation Admiralty + position Pyramid of Pain | 🧪 Écrit, seuils à ajuster sur des réponses réelles |
 | Corrélation identité | 🧪 Écrit avec un fichier de démo, Okta à brancher |
 | Export JSON consommé par IAM-Governance-Roadmap | 🧪 Export écrit, lecture côté Roadmap à faire |

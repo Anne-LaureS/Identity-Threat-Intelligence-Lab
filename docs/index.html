@@ -15,7 +15,7 @@
       <a href="#methode">Comment ça marche</a>
       <a href="#limites">Les limites</a>
     </nav>
-    <a class="btn glow" href="app.html">Ouvrir l'application</a>
+    <span class="right"><button class="btn" id="lang" type="button">EN</button> <a class="btn glow" href="app.html">Ouvrir l'application</a></span>
   </header>
 
   <section class="hero" id="top">
@@ -37,7 +37,7 @@
     <h2>Cinq étapes, un score expliqué.</h2>
     <ol class="cards">
       <li><b>1. Normaliser</b>Des alertes Wazuh d'origines diverses deviennent un format unique.</li>
-      <li><b>2. Enrichir</b>Les IP publiques sont recherchées sur AbuseIPDB. Les IP internes ne sortent jamais.</li>
+      <li><b>2. Enrichir</b>Les IP publiques sont recherchées sur AbuseIPDB et AlienVault OTX. Les IP internes ne sortent jamais.</li>
       <li><b>3. Noter</b>Chaque renseignement reçoit une note Admiralty et une place dans la Pyramid of Pain.</li>
       <li><b>4. Corréler</b>Le compte est rapproché de son niveau de risque et de ses privilèges.</li>
       <li><b>5. Prioriser</b>Chaque point du score est affiché avec sa raison.</li>
@@ -58,11 +58,13 @@
     <ul>
       <li>Un lab d'apprentissage, pas un produit en exploitation.</li>
       <li>Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.</li>
-      <li>Une seule source externe aujourd'hui (AbuseIPDB). AlienVault OTX est prévu.</li>
+      <li>Deux sources externes : AbuseIPDB et AlienVault OTX. L'appel réel à OTX reste à tester.</li>
       <li>Les barèmes du score sont des choix de ce lab, pas une norme.</li>
     </ul>
     <p class="actions"><a class="btn glow" href="app.html">Ouvrir CTI Board</a></p>
   </section>
   <footer>Alertes : <b>Kubernetes-Kind-HA-Lab</b> (détections documentées, reconstituées) · Identités : <b>IAM-Governance-Roadmap</b> · TLP:CLEAR</footer>
+<script src="js/i18n.js"></script>
+<script>translate(document.body);</script>
 </body>
 </html>

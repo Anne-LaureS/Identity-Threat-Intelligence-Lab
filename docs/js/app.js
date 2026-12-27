@@ -16,25 +16,25 @@ const STATUS = {
 const card = (e, i) => `
   <li><button type="button" data-alert="${i}">
     <span class="score ${tone(e.priority.score)}">${e.priority.score}</span>
-    <span>${esc(e.rule.description)}<small>${esc(e.identity || "compte non consigné")} · règle ${esc(e.rule.id)}</small></span>
+    <span>${esc(e.rule.description)}<small>${esc(e.identity || t("compte non consigné"))} · ${t("règle")} ${esc(e.rule.id)}</small></span>
   </button></li>`;
 
 function detail(e) {
   const who = e.iam_context;
   const purple = e.origin.detail.includes("Kali_PURPLE");
   const source = e.source
-    ? `AbuseIPDB, note ${esc(e.source.reliability)}${esc(e.source.credibility)}`
+    ? `AbuseIPDB, note ${esc(e.source.reliability)}${esc(e.source.credibility)}${e.source.confirmation ? ` · AlienVault OTX : ${e.source.confirmation.pulses} pulses` : ""}`
     : esc(STATUS[e.enrichment_status] || e.enrichment_status);
   return `
     <h2>${esc(e.rule.description)}</h2>
-    <small>Règle ${esc(e.rule.id)} · ${esc(e.timestamp || "date non consignée")} · ${esc(e.origin.repo)} : ${esc(e.origin.detail)}</small>
-    <h3>Pourquoi ce score : ${e.priority.score}</h3>
+    <small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
+    <h3>${t("Pourquoi ce score")} : ${e.priority.score}</h3>
     ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>+${points}</td></tr>`))}
     <h3>Identité concernée</h3>
     ${who
       ? `<b>${esc(e.identity)}</b> · ${esc(who.name)} ${who.department ? "· " + esc(who.department) : ""}
-         <small>Source : ${esc(who.origin)} · ${who.privileged ? "compte à privilèges" : "sans privilège connu"} · risque ${esc(who.level || "non évalué")}</small>
-         <small>${who.factors.map(esc).join(" · ")}</small>`
+         <small>Source : ${esc(who.origin)} · ${t(who.privileged ? "compte à privilèges" : "sans privilège connu")} · ${t("risque")} ${esc(who.level || t("non évalué"))}</small>
+         <small>${who.factors.map((f) => esc(t(f))).join(" · ")}</small>`
       : e.identity
         ? `<b>${esc(e.identity)}</b><small>Compte absent du référentiel Governance.</small>`
         : `<small>Aucun compte consigné pour cette alerte.</small>`}
@@ -98,7 +98,7 @@ const TABS = {
         .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`))}
       <small>Rouge à partir de 15, ambre à partir de 12. Ces barèmes sont des choix de ce lab.</small></section>
     <section class="panel"><h2>Noter un renseignement (Admiralty)</h2>
-      <p>La lettre dit si la source est fiable (A à F), le chiffre si l'information est crédible (1 à 6). Une seule source ne peut jamais donner la note 1.</p></section>
+      <p>La lettre dit si la source est fiable (A à F), le chiffre si l'information est crédible (1 à 6). La note 1 demande qu'AlienVault OTX confirme AbuseIPDB.</p></section>
     <section class="panel"><h2>Pyramid of Pain</h2>
       <p>Une IP ou un hash se changent vite. Une méthode d'attaque (TTP) coûte cher à changer : la détecter vaut plus.</p>
       ${steps(PYRAMID)}</section>
@@ -109,6 +109,7 @@ const TABS = {
 function select(index) {
   document.getElementById("detail").innerHTML = detail(events[index]);
   view.querySelectorAll("[data-alert]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.alert) === index));
+  translate(document.getElementById("detail"));
 }
 
 function showPeople() {
@@ -122,6 +123,7 @@ function showPeople() {
   document.getElementById("people").innerHTML = rows.length
     ? table(["Compte", "Département", "Privilèges", "Risque", "Alertes"], rows)
     : "<p>Aucune identité ne correspond.</p>";
+  translate(document.getElementById("people"));
 }
 
 let wanted = 0;
@@ -132,6 +134,7 @@ function route() {
   view.innerHTML = TABS[name][1]();
   if (name === "alertes" && events.length) select(wanted);
   if (name === "identites") showPeople();
+  translate(document.body);
 }
 
 view.addEventListener("click", (event) => {
