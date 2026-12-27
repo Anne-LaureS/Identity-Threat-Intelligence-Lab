@@ -33,6 +33,8 @@ function detail(e) {
     <small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
     <h3>${t("Pourquoi ce score")} : ${e.priority.score}</h3>
     ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>+${points}</td></tr>`))}
+    ${e.actions ? `<h3>Que faire</h3>
+    ${table(["Action", "Mesure proposée"], e.actions.map(([kind, text]) => `<tr><td>${esc(t(kind))}</td><td>${esc(t(text))}</td></tr>`))}` : ""}
     <h3>Identité concernée</h3>
     ${who
       ? `<b>${esc(e.identity)}</b> · ${esc(who.name)} ${who.department ? "· " + esc(who.department) : ""}
@@ -100,6 +102,8 @@ const TABS = {
         ["Risque MEDIUM, HIGH ou CRITICAL dans Governance", "+3, +5 ou +8"], ["Crédibilité AbuseIPDB 1, 2 ou 3", "+6, +5 ou +3"]]
         .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`))}
       <small>Rouge à partir de 15, ambre à partir de 12. Ces barèmes sont des choix de ce lab.</small></section>
+    <section class="panel"><h2>Que faire (Courses of Action)</h2>
+      <p>Perturber agit sur l'attaque en cours. Refuser empêche qu'elle recommence. Ces mesures sont proposées par le lab, rien n'est exécuté automatiquement.</p></section>
     <section class="panel"><h2>Noter un renseignement (Admiralty)</h2>
       <p>La lettre dit si la source est fiable (A à F), le chiffre si l'information est crédible (1 à 6). La note 1 demande qu'AlienVault OTX confirme AbuseIPDB.</p></section>
     <section class="panel"><h2>Pyramid of Pain</h2>

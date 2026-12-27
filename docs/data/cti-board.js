@@ -49,7 +49,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Actions on Objectives"
+  "kill_chain": "Actions on Objectives",
+  "actions": [
+   [
+    "Perturber",
+    "Fermer la session et changer le mot de passe du compte Administrateur."
+   ],
+   [
+    "Refuser",
+    "N'autoriser le RDP vers DC1 que depuis le bastion."
+   ]
+  ]
  },
  {
   "event_id": "wazuh-100211-r2",
@@ -98,7 +108,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Installation"
+  "kill_chain": "Installation",
+  "actions": [
+   [
+    "Perturber",
+    "Retirer adm-cbonnin du groupe PAM-Privileged-Test et vérifier l'origine de l'ajout."
+   ],
+   [
+    "Refuser",
+    "Réserver la modification des groupes PAM au circuit JIT."
+   ]
+  ]
  },
  {
   "event_id": "wazuh-100312-r3",
@@ -132,7 +152,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Exploitation"
+  "kill_chain": "Exploitation",
+  "actions": [
+   [
+    "Perturber",
+    "Révoquer les sessions et les jetons du compte puis vérifier son poste."
+   ],
+   [
+    "Refuser",
+    "Garder la rotation des jetons et raccourcir leur durée de vie."
+   ]
+  ]
  },
  {
   "event_id": "wazuh-100304-r5",
@@ -166,7 +196,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Installation"
+  "kill_chain": "Installation",
+  "actions": [
+   [
+    "Perturber",
+    "Vérifier que l'attribution est voulue, sinon retirer le rôle."
+   ],
+   [
+    "Refuser",
+    "Soumettre tout rôle d'administration à une approbation."
+   ]
+  ]
  },
  {
   "event_id": "wazuh-100502-r7",
@@ -204,7 +244,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Reconnaissance"
+  "kill_chain": "Reconnaissance",
+  "actions": [
+   [
+    "Perturber",
+    "Vérifier que ce client est attendu, sinon bloquer l'IP."
+   ],
+   [
+    "Refuser",
+    "Limiter l'accès à l'application aux noms d'hôte attendus."
+   ]
+  ]
  },
  {
   "event_id": "wazuh-100313-r4",
@@ -238,7 +288,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Actions on Objectives"
+  "kill_chain": "Actions on Objectives",
+  "actions": [
+   [
+    "Perturber",
+    "Suspendre le provisionnement et lister les comptes supprimés."
+   ],
+   [
+    "Refuser",
+    "Limiter le compte de service à la désactivation, sans droit de suppression."
+   ]
+  ]
  },
  {
   "event_id": "wazuh-100401-r6",
@@ -276,7 +336,17 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Delivery"
+  "kill_chain": "Delivery",
+  "actions": [
+   [
+    "Perturber",
+    "Requête déjà bloquée : bloquer l'IP source si elle insiste."
+   ],
+   [
+    "Refuser",
+    "Tenir à jour les règles ModSecurity et corriger l'application visée."
+   ]
+  ]
  }
 ];
 window.CTI_IDENTITIES = [

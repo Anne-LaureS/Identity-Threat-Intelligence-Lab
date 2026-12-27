@@ -35,8 +35,8 @@ résultat exploitable par le scoring existant.
 
 *Lab expérimental : les alertes affichées sont des détections documentées, reconstituées au format Wazuh.*
 
-**Quelle alerte traiter en premier et pourquoi ?** CTI Board classe les alertes du lab, explique
-chaque point du score et montre quel compte est visé.
+**Quelle alerte traiter en premier, pourquoi et que faire ?** CTI Board classe les alertes du lab,
+explique chaque point du score, montre quel compte est visé et propose une réponse.
 
 ![CTI Board, onglet Alertes : file classée et fiche détaillée](assets/cti-board-alertes.png)
 
@@ -44,7 +44,7 @@ chaque point du score et montre quel compte est visé.
 |---|---|
 | Accueil | Le problème, la méthode et les limites |
 | Vue d'ensemble | Chiffres clés, alertes à traiter (score de 12 ou plus), stades de la Kill Chain |
-| Alertes | File classée et fiche : score, identité, Diamond Model, MITRE ATT&CK |
+| Alertes | File classée et fiche : score, réponse proposée, identité, Diamond Model, MITRE ATT&CK |
 | Identités | Les 92 identités d'IAM-Governance-Roadmap, avec recherche et filtre |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
 | Méthode | Calcul du score, notation Admiralty, Pyramid of Pain, TLP |
@@ -97,7 +97,7 @@ flowchart LR
 
 # 📚 1. Concepts CTI utilisés
 
-Avant le code, la méthode. Ces quatre cadres structurent tout l'enrichissement produit par ce lab.
+Avant le code, la méthode. Ces cadres structurent tout l'enrichissement produit par ce lab.
 Sans eux, un pipeline qui appelle une API de réputation IP n'est qu'un script, pas de la Threat
 Intelligence.
 
@@ -145,6 +145,12 @@ de travail) ne se change pas du jour au lendemain : détecter dessus a beaucoup 
 règle JA4 du lab (`sid:9000011`, accès direct par IP sans SNI) en est un bon exemple : elle ne dépend
 d'aucune IP ni hash précis, elle détecte un comportement. Ce lab doit toujours indiquer, pour chaque
 indicateur enrichi, sa position dans cette pyramide et pas seulement sa valeur brute.
+
+### 🔹 Courses of Action (que faire)
+
+La matrice de Lockheed Martin classe les réponses possibles à une attaque. CTI Board en retient deux
+pour chaque alerte : **Perturber** (agir sur l'attaque en cours) et **Refuser** (empêcher qu'elle
+recommence). Ce sont des propositions du lab : rien n'est exécuté automatiquement.
 
 ### 🔹 TLP (Traffic Light Protocol) : comment ce lab diffuse ses données
 
