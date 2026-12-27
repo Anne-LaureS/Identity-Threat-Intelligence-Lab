@@ -107,14 +107,23 @@ Intelligence.
 ### 🔹 Cycle du renseignement (où se situe ce lab)
 
 ```mermaid
-%%{init: {"flowchart":{"wrappingWidth":120,"nodeSpacing":10,"rankSpacing":18,"padding":6}, "themeVariables":{"fontSize":"12px"}}}%%
-flowchart LR
-  B["Besoin"] --> C["Collecte<br/>Wazuh"] --> T["Traitement<br/>normalisation"] --> A["Analyse<br/>notation, score"] --> D["Diffusion<br/>CTI Board, JSON"] -.-> R["Retour<br/>à construire"]:::todo
-  R -.-> B
+%%{init: {"flowchart":{"wrappingWidth":140,"nodeSpacing":18,"rankSpacing":22,"padding":6}, "themeVariables":{"fontSize":"12px"}}}%%
+flowchart TB
+  subgraph haut[" "]
+    direction LR
+    B["1. Besoin"] --> C["2. Collecte<br/>Wazuh"] --> T["3. Traitement<br/>normalisation"]
+  end
+  subgraph bas[" "]
+    direction LR
+    A["4. Analyse<br/>notation, score"] --> D["5. Diffusion<br/>CTI Board, JSON"] -.-> R["6. Retour<br/>prochaine étape"]:::todo
+  end
+  haut --> bas
+  style haut fill:none,stroke:none
+  style bas fill:none,stroke:none
   classDef todo fill:#ffffff,stroke:#6b7280,stroke-dasharray:4 3,color:#1f2328
 ```
 
-Le **retour** est l'étape qui manque : rien ne dit encore si une alerte classée en tête méritait sa
+Le **retour** est la prochaine étape : rien ne dit encore si une alerte classée en tête méritait sa
 place ni si le besoin doit être reformulé.
 
 ### 🔹 Diamond Model (relier un évènement)
@@ -147,14 +156,11 @@ proche de l'objectif final : la gravité n'est pas la même alerte à alerte, el
 
 ### 🔹 Pyramid of Pain (David Bianco) : ce qui distingue un vrai enrichissement CTI
 
-```
-        TTP              ← coûteux à changer pour l'attaquant
-       Outils
-  Artefacts réseau/hôte
-      Domaines
-         IP
-        Hash            ← trivial à changer pour l'attaquant
-```
+<p align="center">
+  <img src="assets/pyramid-of-pain.svg" width="640" alt="Pyramid of Pain : du hash, trivial à changer pour l'attaquant, au TTP, très difficile à changer">
+</p>
+
+Plus on monte, plus la détection gêne l'attaquant.
 
 Un indicateur bas dans la pyramide (hash, IP) se contourne en quelques minutes. Un **TTP** (sa méthode
 de travail) ne se change pas du jour au lendemain : détecter dessus a beaucoup plus de valeur. La

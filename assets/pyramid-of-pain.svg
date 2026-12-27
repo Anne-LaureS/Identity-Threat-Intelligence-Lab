@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Pyramid of Pain">
+<rect width="760" height="340" rx="12" fill="#ffffff" stroke="#d1d5db"/>
+<g font-size="13" font-weight="600" fill="#6b7280"><text x="220" y="28" text-anchor="middle">Ce qu'on détecte</text><text x="420" y="28">Exemple</text><text x="740" y="28" text-anchor="end">En changer est...</text></g>
+<polygon points="175,44 265,44 290,87 150,87" fill="#065f46"/>
+<text x="220" y="71" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">TTP</text>
+<text x="420" y="71" font-size="13" fill="#1f2328">RDP en contournant le bastion</text>
+<text x="740" y="71" text-anchor="end" font-size="13" font-weight="600" fill="#065f46">Très difficile</text>
+<polygon points="150,90 290,90 315,133 125,133" fill="#047857"/>
+<text x="220" y="117" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Outils</text>
+<text x="420" y="117" font-size="13" fill="#1f2328">le client scripté curl</text>
+<text x="740" y="117" text-anchor="end" font-size="13" font-weight="600" fill="#065f46">Difficile</text>
+<polygon points="125,136 315,136 340,179 100,179" fill="#059669"/>
+<text x="220" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Artefacts</text>
+<text x="420" y="163" font-size="13" fill="#1f2328">une empreinte JA3</text>
+<text x="740" y="163" text-anchor="end" font-size="13" font-weight="600" fill="#065f46">Gênant</text>
+<polygon points="100,182 340,182 365,225 75,225" fill="#34d399"/>
+<text x="220" y="209" text-anchor="middle" font-size="15" font-weight="700" fill="#052e16">Domaines</text>
+<text x="420" y="209" font-size="13" fill="#1f2328">un nom de serveur C2</text>
+<text x="740" y="209" text-anchor="end" font-size="13" font-weight="600" fill="#065f46">Simple</text>
+<polygon points="75,228 365,228 390,271 50,271" fill="#86efac"/>
+<text x="220" y="255" text-anchor="middle" font-size="15" font-weight="700" fill="#052e16">IP</text>
+<text x="420" y="255" font-size="13" fill="#1f2328">192.168.182.50</text>
+<text x="740" y="255" text-anchor="end" font-size="13" font-weight="600" fill="#065f46">Facile</text>
+<polygon points="50,274 390,274 415,317 25,317" fill="#d1fae5"/>
+<text x="220" y="301" text-anchor="middle" font-size="15" font-weight="700" fill="#052e16">Hash</text>
+<text x="420" y="301" font-size="13" fill="#1f2328">l'empreinte d'un fichier</text>
+<text x="740" y="301" text-anchor="end" font-size="13" font-weight="600" fill="#065f46">Trivial</text>
+</svg>
