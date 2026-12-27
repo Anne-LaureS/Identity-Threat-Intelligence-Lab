@@ -14,7 +14,7 @@
 
 ---
 
-> 🚧 **Lab en cours.** L'application CTI Board fonctionne et l'appel à AbuseIPDB a été testé avec une
+> 🚧 **Lab expérimental, en cours.** L'application CTI Board fonctionne et l'appel à AbuseIPDB a été testé avec une
 > vraie clé. Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.
 > Voir « État d'avancement ».
 

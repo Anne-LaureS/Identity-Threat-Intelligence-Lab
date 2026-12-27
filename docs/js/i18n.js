@@ -18,7 +18,7 @@ const EN = {
   "Les identités, leurs droits et leur niveau de risque.": "Identities, their rights and their risk level.",
   "Le croisement des deux avec le renseignement sur la menace.": "Both combined with threat intelligence.",
   "Voir le dépôt": "View the repository", "Honnête sur ce que c'est.": "Honest about what it is.",
-  "Un lab d'apprentissage, pas un produit en exploitation.": "A learning lab, not a production product.",
+  "Un lab expérimental, pas un produit en exploitation.": "An experimental lab, not a production product.",
   "Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.": "The alerts shown are documented detections, rebuilt in Wazuh format.",
   "Deux sources externes : AbuseIPDB et AlienVault OTX. L'appel réel à OTX reste à tester.": "Two external sources: AbuseIPDB and AlienVault OTX. The live OTX call is still to be tested.",
   "Les barèmes du score sont des choix de ce lab, pas une norme.": "The scoring weights are this lab's choices, not a standard.",
