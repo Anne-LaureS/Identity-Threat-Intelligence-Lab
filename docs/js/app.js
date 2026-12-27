@@ -93,7 +93,7 @@ const TABS = {
   }],
   methode: ["Méthode", () => `
     <section class="panel"><h2>Le score de priorité</h2>
-      ${table(["Élément", "Points"], [["Gravité de la règle Wazuh", "son niveau"], ["Compte à privilèges", "+3"],
+      ${table(["Élément", "Points"], [["Niveau de la règle Wazuh (gravité, de 0 à 15)", "repris tel quel"], ["Compte à privilèges", "+3"],
         ["Risque MEDIUM, HIGH ou CRITICAL dans Governance", "+3, +5 ou +8"], ["Crédibilité AbuseIPDB 1, 2 ou 3", "+6, +5 ou +3"]]
         .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`))}
       <small>Rouge à partir de 15, ambre à partir de 12. Ces barèmes sont des choix de ce lab.</small></section>

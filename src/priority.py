@@ -9,7 +9,7 @@ REPUTATION_POINTS = {"1": 6, "2": 5, "3": 3}
 def priority(event):
     identity = event.get("iam_context") or {}
     source = event.get("source") or {}
-    reasons = [["Gravité de la règle Wazuh", event["rule"]["level"]]]
+    reasons = [["Niveau de la règle Wazuh", event["rule"]["level"]]]
     if identity.get("privileged"):
         reasons.append(["Compte à privilèges", 3])
     level = identity.get("level")

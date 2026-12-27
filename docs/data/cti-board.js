@@ -40,7 +40,7 @@ window.CTI_EVENTS = [
    "score": 15,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      12
     ],
     [
@@ -89,7 +89,7 @@ window.CTI_EVENTS = [
    "score": 15,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      12
     ],
     [
@@ -127,7 +127,7 @@ window.CTI_EVENTS = [
    "score": 12,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      12
     ]
    ]
@@ -161,7 +161,7 @@ window.CTI_EVENTS = [
    "score": 12,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      12
     ]
    ]
@@ -199,7 +199,7 @@ window.CTI_EVENTS = [
    "score": 12,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      12
     ]
    ]
@@ -233,7 +233,7 @@ window.CTI_EVENTS = [
    "score": 10,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      10
     ]
    ]
@@ -271,7 +271,7 @@ window.CTI_EVENTS = [
    "score": 8,
    "reasons": [
     [
-     "Gravité de la règle Wazuh",
+     "Niveau de la règle Wazuh",
      8
     ]
    ]
