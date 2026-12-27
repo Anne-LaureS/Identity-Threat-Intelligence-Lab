@@ -25,7 +25,7 @@ Ce lab prolonge deux projets déjà en place :
 - [**Kubernetes-Kind-HA-Lab**](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) : la détection
   (SIEM Wazuh, réseau pfSense/Suricata, WAF, Zero Trust Okta) : la source des alertes.
 - [**IAM-Governance-Roadmap**](https://github.com/Anne-LaureS/IAM-Governance-Roadmap) : le scoring du
-  risque IAM : le consommateur du renseignement produit ici.
+  risque IAM : la source des identités et, à terme, le consommateur du renseignement produit ici.
 
 Ce repo ne reconstruit ni l'un ni l'autre. Son unique rôle : prendre une alerte de détection, l'enrichir
 avec du renseignement sur la menace (CTI), la relier à une identité et ses privilèges puis produire un
@@ -416,11 +416,12 @@ pas encore été testé.
 
 | Étape | Statut |
 |---|---|
+| CTI Board (accueil et cinq onglets, français et anglais) | 🧪 En place avec des alertes reconstituées, vraies alertes à brancher |
 | Normalisation d'une alerte Wazuh | 🧪 Écrit, à tester sur une alerte réelle |
 | AlienVault OTX (seconde source) | 🧪 Écrit et testé sur réponses simulées, à tester avec une clé |
 | Visite guidée et vidéo de démonstration | ⬜ À faire |
 | Notation Admiralty + position Pyramid of Pain | 🧪 Écrit, seuils à ajuster sur des réponses réelles |
-| Corrélation identité | 🧪 Écrit avec un fichier de démo, Okta à brancher |
+| Corrélation identité | 🧪 Branchée sur les identités de Governance dans CTI Board, Okta en direct à faire |
 | Export JSON consommé par IAM-Governance-Roadmap | 🧪 Export écrit, lecture côté Roadmap à faire |
 
 ---
