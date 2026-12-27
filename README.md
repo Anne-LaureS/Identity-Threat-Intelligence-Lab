@@ -29,6 +29,9 @@ Ce repo ne reconstruit ni l'un ni l'autre. Son unique rôle : prendre une alerte
 avec du renseignement sur la menace (CTI), la relier à une identité et ses privilèges puis produire un
 résultat exploitable par le scoring existant.
 
+**Le besoin en renseignement**, la question à laquelle ce lab répond : *parmi les alertes reçues,
+lesquelles menacent un compte à privilèges ou déjà à risque et doivent être traitées en premier ?*
+
 ---
 
 ## 🖥️ L'application : CTI Board
@@ -100,6 +103,19 @@ flowchart LR
 Avant le code, la méthode. Ces cadres structurent tout l'enrichissement produit par ce lab.
 Sans eux, un pipeline qui appelle une API de réputation IP n'est qu'un script, pas de la Threat
 Intelligence.
+
+### 🔹 Cycle du renseignement (où se situe ce lab)
+
+```mermaid
+%%{init: {"flowchart":{"wrappingWidth":120,"nodeSpacing":10,"rankSpacing":18,"padding":6}, "themeVariables":{"fontSize":"12px"}}}%%
+flowchart LR
+  B["Besoin"] --> C["Collecte<br/>Wazuh"] --> T["Traitement<br/>normalisation"] --> A["Analyse<br/>notation, score"] --> D["Diffusion<br/>CTI Board, JSON"] -.-> R["Retour<br/>à construire"]:::todo
+  R -.-> B
+  classDef todo fill:#ffffff,stroke:#6b7280,stroke-dasharray:4 3,color:#1f2328
+```
+
+Le **retour** est l'étape qui manque : rien ne dit encore si une alerte classée en tête méritait sa
+place ni si le besoin doit être reformulé.
 
 ### 🔹 Diamond Model (relier un évènement)
 
@@ -176,6 +192,24 @@ Un indicateur CTI n'est jamais simplement vrai/faux. Il porte deux notes indépe
 Un indicateur noté `B2` (source généralement fiable, info probablement vraie) n'a pas le même poids
 qu'un `F6`. Le pipeline de ce lab attache cette note à chaque enrichissement plutôt qu'un simple
 booléen `threat: true/false` (voir le format JSON en section 2).
+
+### 🔹 Limites de l'analyse
+
+- **La règle Wazuh pèse le plus lourd** : son niveau est repris tel quel (souvent 12), contre 3 points
+  pour un compte à privilèges. Une règle mal calibrée fausse donc le classement.
+- **Une IP interne n'apporte aucun renseignement externe** : c'est le cas des alertes publiées ici.
+- **Une alerte sans compte identifié perd les points d'identité** : elle peut être sous-classée.
+- **Le stade de la Kill Chain et les réponses sont choisis à la main**, règle par règle.
+- **Risque de biais de confirmation** : la même personne a écrit les détections et le score.
+
+### 🔹 Références
+
+- Caltagirone, Pendergast, Betz : [The Diamond Model of Intrusion Analysis](https://www.activeresponse.org/wp-content/uploads/2013/07/diamond.pdf)
+- Lockheed Martin : [Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html)
+- Hutchins, Cloppert, Amin : [Intelligence-Driven Computer Network Defense](https://www.lockheedmartin.com/content/dam/lockheed-martin/rms/documents/cyber/LM-White-Paper-Intel-Driven-Defense.pdf) (Courses of Action)
+- David Bianco : [The Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html)
+- FIRST : [Traffic Light Protocol](https://www.first.org/tlp/)
+- MITRE : [ATT&CK](https://attack.mitre.org/)
 
 ---
 
