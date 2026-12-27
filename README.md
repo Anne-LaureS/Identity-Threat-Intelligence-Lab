@@ -64,21 +64,10 @@ puis ouvrir `docs/index.html` dans un navigateur. Après une modification des do
 
 Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
 
-```mermaid
-%%{init: {"flowchart":{"wrappingWidth":150,"nodeSpacing":20,"rankSpacing":25}, "themeVariables":{"fontSize":"12px"}}}%%
-flowchart LR
-  R["❓ Alerte : qui est<br/>menacé, à quel point ?"]:::risk
-  DET["☸️ Kubernetes-<br/>Kind-HA-Lab<br/>détection"]:::k8s
-  CTI["🔭 Identity-Threat-<br/>Intelligence-Lab<br/>enrichissement"]:::aud
-  GOV["⚖️ IAM-Governance-<br/>Roadmap<br/>scoring IAM"]:::gov
-  V["✅ Risque priorisé<br/>par identité"]:::value
-  R --> DET --> CTI --> GOV --> V
-  classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
-  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
-  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
-  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
-  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
-```
+<p align="center">
+  <img src="assets/schemas/coup-d-oeil.png" width="748" alt="Alerte, détection, enrichissement CTI, scoring IAM puis risque priorisé par identité">
+</p>
+<!-- Source du schéma : assets/schemas/coup-d-oeil.mmd -->
 
 ---
 
@@ -173,33 +162,10 @@ booléen `threat: true/false` (voir le format JSON en section 2).
 
 # 🏗️ 2. Architecture cible
 
-```mermaid
-%%{init: {"flowchart":{"wrappingWidth":180,"nodeSpacing":20,"rankSpacing":25}, "themeVariables":{"fontSize":"12px"}}}%%
-flowchart TB
-  subgraph collecte[" "]
-    direction LR
-    W["☸️ Wazuh<br/>alerte brute"]:::k8s
-    N["🔭 Normalisation<br/>event_id, compte, IOC"]:::aud
-    E["🌐 Enrichissement<br/>AbuseIPDB, OTX"]:::aud
-    P["📐 Notation<br/>Admiralty, Pyramid of Pain"]:::aud
-    W --> N --> E --> P
-  end
-  subgraph exploitation[" "]
-    direction LR
-    I["🪪 Contexte identité<br/>rôles, privilèges"]:::okta
-    J["📄 JSON enrichi<br/>et CTI Board"]:::value
-    G["⚖️ IAM-Governance-Roadmap<br/>scoring existant"]:::gov
-    I --> J --> G
-  end
-  collecte --> exploitation
-  style collecte fill:none,stroke:none
-  style exploitation fill:none,stroke:none
-  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
-  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
-  classDef okta fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1f2328
-  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
-  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
-```
+<p align="center">
+  <img src="assets/schemas/architecture.png" width="784" alt="Wazuh, normalisation, enrichissement, notation, contexte identité, JSON et CTI Board puis Governance">
+</p>
+<!-- Source du schéma : assets/schemas/architecture.mmd -->
 
 **Format de sortie** (un élément, obtenu avec la démonstration de la section 5) :
 

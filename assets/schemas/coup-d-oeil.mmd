@@ -1,0 +1,13 @@
+%%{init: {"flowchart":{"wrappingWidth":150,"nodeSpacing":20,"rankSpacing":25}, "themeVariables":{"fontSize":"12px"}}}%%
+flowchart LR
+  R["❓ Alerte : qui est<br/>menacé, à quel point ?"]:::risk
+  DET["☸️ Kubernetes-<br/>Kind-HA-Lab<br/>détection"]:::k8s
+  CTI["🔭 Identity-Threat-<br/>Intelligence-Lab<br/>enrichissement"]:::aud
+  GOV["⚖️ IAM-Governance-<br/>Roadmap<br/>scoring IAM"]:::gov
+  V["✅ Risque priorisé<br/>par identité"]:::value
+  R --> DET --> CTI --> GOV --> V
+  classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
+  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
+  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
+  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
