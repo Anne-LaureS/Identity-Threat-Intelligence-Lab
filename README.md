@@ -370,7 +370,7 @@ IP qui les attaquent. Le pipeline l'interroge par son API, ce qui demande une cl
 ## Niveau 2 bis : la seconde source, AlienVault OTX (facultatif)
 
 <p align="center">
-  <a href="https://otx.alienvault.com/"><img src="assets/alienvault-otx.png" width="120" alt="Logo AlienVault OTX"></a>
+  <a href="https://otx.alienvault.com/"><img src="assets/alienvault-otx.png" width="240" alt="Logo AlienVault OTX"></a>
   <br>
   <sub>AlienVault OTX : la seconde source, pour recouper</sub>
 </p>
