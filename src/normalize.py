@@ -4,6 +4,7 @@ Usage : python3 src/normalize.py examples/alertes-wazuh.jsonl
 """
 import ipaddress
 import json
+import re
 import sys
 
 # Plages réservées à la documentation (RFC 5737) : utilisées dans nos exemples.
@@ -25,11 +26,27 @@ def ip_scope(value):
 def source_ip(data):
     """L'IP source n'est pas au même endroit selon l'origine de l'alerte."""
     eventdata = data.get("win", {}).get("eventdata", {})
-    value = data.get("srcip") or eventdata.get("ipAddress")
+    value = (data.get("srcip") or eventdata.get("ipAddress")
+             or data.get("okta", {}).get("client", {}).get("ipAddress")
+             or data.get("waf", {}).get("client_ip"))
     try:
         return {"type": "ip", "value": value, "scope": ip_scope(value)}
     except ValueError:  # absente, ou « - » dans certains évènements Windows
         return None
+
+
+def account(data):
+    """Le compte concerné, rangé différemment selon le type d'évènement."""
+    eventdata = data.get("win", {}).get("eventdata", {})
+    member = eventdata.get("memberName")
+    if member:  # ajout à un groupe : targetUserName désigne alors le GROUPE
+        common_name = re.match(r"CN=([^,]+)", member)
+        if not common_name:
+            return None
+        login = re.search(r"\(([^)]+)\)", common_name.group(1))
+        return login.group(1) if login else common_name.group(1)
+    return (eventdata.get("targetUserName")
+            or data.get("okta", {}).get("actor", {}).get("alternateId"))
 
 
 def normalize(alert):
@@ -38,12 +55,12 @@ def normalize(alert):
     rule = alert["rule"]
     return {
         "event_id": f"wazuh-{rule['id']}-{alert['id']}",
-        "timestamp": alert["timestamp"],
+        "timestamp": alert.get("timestamp"),
         "rule": {"id": rule["id"], "level": rule["level"],
                  "description": rule["description"]},
         "host": win.get("system", {}).get("computer") or data.get("dstip"),
         # Une alerte réseau ne porte aucun compte : on laisse vide plutôt que de deviner.
-        "identity": win.get("eventdata", {}).get("targetUserName"),
+        "identity": account(data),
         "indicator": source_ip(data),
         "mitre_techniques": rule.get("mitre", {}).get("id", []),
     }

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/img/logo.png" width="640" alt="CTI Board : Threat Intelligence, IAM, Risk">
+</p>
+
 # 🔭 Identity-Threat-Intelligence-Lab
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -229,10 +233,13 @@ Identity-Threat-Intelligence-Lab/
 │   ├── enrich.py     # 2. réputation de l'IP (AbuseIPDB)
 │   ├── rating.py     # 3. notation Admiralty, Pyramid of Pain
 │   ├── identity.py   # 4. rôles et privilèges du compte
-│   └── pipeline.py   # 5. enchaînement et export JSON
+│   ├── pipeline.py   # 5. enchaînement et export JSON
+│   ├── priority.py   # classement des alertes, point par point
+│   └── build_board.py # données de CTI Board
+├── data/             # alertes du lab reconstituées et identités de Governance
+├── docs/             # CTI Board (ouvrir docs/index.html)
 ├── examples/         # alertes, identités et réponses fictives
-├── tests/            # python3 -m unittest discover -s tests
-└── docs/             # notes complémentaires (sources CTI, méthodologie)
+└── tests/            # python3 -m unittest discover -s tests
 ```
 
 ---
@@ -271,6 +278,16 @@ premier* :
 | 3. Noter | Peut-on le croire ? | `B2` : source généralement fiable, information probablement vraie |
 | 4. Corréler | Que peut faire ce compte ? | Administrateur du domaine |
 | 5. Exporter | Qui peut recevoir le résultat ? | JSON marqué TLP |
+
+## CTI Board : voir le résultat à l'écran
+
+Ouvrir `docs/index.html` dans un navigateur. Une page d'accueil présente le projet, puis l'application (`docs/app.html`) propose cinq onglets. Elle classe les alertes du lab et explique chaque
+score. Les alertes sont des détections documentées dans
+[Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab), reconstituées au format
+Wazuh. Les identités et leur niveau de risque viennent
+d'[IAM-Governance-Roadmap](https://github.com/Anne-LaureS/IAM-Governance-Roadmap).
+
+Après une modification des données : `python3 src/build_board.py`.
 
 ## Niveau 1 : la démonstration (sans clé ni cluster)
 

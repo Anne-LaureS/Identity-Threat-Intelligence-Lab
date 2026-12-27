@@ -1,0 +1,25 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from build_board import build  # noqa: E402
+
+EVENTS = {e["rule"]["id"]: e for e in build()}
+
+
+class BoardTest(unittest.TestCase):
+    def test_group_change_targets_the_member_not_the_group(self):
+        self.assertEqual(EVENTS["100211"]["identity"], "adm-cbonnin")
+        self.assertEqual(EVENTS["100211"]["iam_context"]["origin"], "IAM-Governance-Roadmap")
+
+    def test_score_is_the_sum_of_its_reasons(self):
+        for event in EVENTS.values():
+            self.assertEqual(event["priority"]["score"], sum(p for _, p in event["priority"]["reasons"]))
+
+    def test_nothing_internal_is_sent_outside(self):
+        self.assertTrue(all(e["source"] is None for e in EVENTS.values()))
+
+
+if __name__ == "__main__":
+    unittest.main()
