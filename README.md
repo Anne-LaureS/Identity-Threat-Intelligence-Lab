@@ -14,10 +14,6 @@
 
 ---
 
-> 🚧 **Lab expérimental, en cours.** L'application CTI Board fonctionne et les appels à AbuseIPDB et AlienVault OTX
-> ont été testés avec de vraies clés. Les alertes affichées sont des détections documentées, reconstituées au format Wazuh.
-> Voir « État d'avancement ».
-
 ### *Enrichir les alertes de détection par la Threat Intelligence, pour prioriser le risque identitaire*
 
 Ce lab prolonge deux projets déjà en place :
@@ -34,6 +30,8 @@ résultat exploitable par le scoring existant.
 ---
 
 ## 🖥️ L'application : CTI Board
+
+*Lab expérimental : les alertes affichées sont des détections documentées, reconstituées au format Wazuh.*
 
 **Quelle alerte traiter en premier, et pourquoi ?** CTI Board classe les alertes du lab, explique
 chaque point du score et montre quel compte est visé.
