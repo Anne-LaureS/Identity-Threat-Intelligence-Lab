@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
+from commands import commands
 from pipeline import process
 from priority import priority
 
@@ -73,7 +74,7 @@ def build(alerts=PUBLISHED, tlp="CLEAR"):
             event = process(alert, directory, tlp=tlp)
             event.update(origin=alert.get("origin", FROM_SIEM), priority=priority(event),
                          kill_chain=KILL_CHAIN.get(event["rule"]["id"]),
-                         actions=ACTIONS.get(event["rule"]["id"]))
+                         actions=ACTIONS.get(event["rule"]["id"]), commands=commands(event))
             events.append(event)
     return sorted(events, key=lambda e: e["priority"]["score"], reverse=True)
 

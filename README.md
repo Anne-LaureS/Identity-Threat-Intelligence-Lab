@@ -38,19 +38,33 @@ lesquelles menacent un compte à privilèges ou déjà à risque et doivent êtr
 
 *Lab expérimental : les alertes affichées sont des détections documentées, reconstituées au format Wazuh.*
 
-**Quelle alerte traiter en premier, pourquoi et que faire ?** CTI Board classe les alertes du lab,
-explique chaque point du score, montre quel compte est visé et propose une réponse.
+**Quelle alerte traiter en premier, pourquoi et comment ?** CTI Board classe les alertes du lab,
+explique chaque point du score, montre quel compte est visé puis accompagne le traitement.
+
+**Ce que le contexte change :** sur les alertes du lab, Wazuh seul en place **5 à égalité** au niveau 12.
+CTI Board en fait ressortir **2**, celles qui visent un compte à privilèges. Le bouton **Wazuh seul**
+de l'onglet Alertes montre la différence.
+
+**Traiter l'alerte :**
+
+1. La passer de « À traiter » à « En cours » puis « Traitée ».
+2. Cocher les mesures réalisées. Pour plusieurs règles, la commande est préparée : on la copie, on la
+   relit et on la lance soi-même.
+3. Ajouter un commentaire, donner son avis puis exporter le compte rendu.
+
+Le board **n'exécute rien** : il est public et sans serveur, il ne doit détenir aucun identifiant
+d'administrateur. Le suivi reste dans le navigateur.
 
 ![CTI Board, onglet Alertes : file classée et fiche détaillée](assets/cti-board-alertes.png)
 
 | Écran | Ce qu'on y trouve |
 |---|---|
 | Accueil | Le problème, la méthode et les limites |
-| Vue d'ensemble | Chiffres clés, alertes à traiter (score de 12 ou plus), stades de la Kill Chain |
-| Alertes | File classée et fiche : score, réponse proposée, identité, Diamond Model, MITRE ATT&CK |
+| Vue d'ensemble | Chiffres clés, alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
+| Alertes | File classée ou vue Wazuh seul, fiche (score, traitement, commandes, identité, Diamond Model, MITRE ATT&CK), export STIX et compte rendu |
 | Identités | Les 92 identités d'IAM-Governance-Roadmap, avec recherche et filtre |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
-| Méthode | Calcul du score, notation Admiralty, Pyramid of Pain, TLP |
+| Méthode | Calcul du score, réponses possibles, notation Admiralty, Pyramid of Pain, TLP |
 
 ### 👉 [Ouvrir CTI Board en ligne](https://anne-laures.github.io/Identity-Threat-Intelligence-Lab/)
 
@@ -115,7 +129,7 @@ flowchart TB
   end
   subgraph bas[" "]
     direction LR
-    A["4. Analyse<br/>notation, score"] --> D["5. Diffusion<br/>CTI Board, JSON"] -.-> R["6. Retour<br/>prochaine étape"]:::todo
+    A["4. Analyse<br/>notation, score"] --> D["5. Diffusion<br/>CTI Board, STIX"] -.-> R["6. Retour<br/>avis recueilli"]:::todo
   end
   haut --> bas
   style haut fill:none,stroke:none
@@ -123,8 +137,8 @@ flowchart TB
   classDef todo fill:#ffffff,stroke:#6b7280,stroke-dasharray:4 3,color:#1f2328
 ```
 
-Le **retour** est la prochaine étape : rien ne dit encore si une alerte classée en tête méritait sa
-place ni si le besoin doit être reformulé.
+Le **retour** commence : chaque alerte peut être notée « justifiée » ou « faux positif » dans CTI Board.
+Ces avis restent dans le navigateur et ne corrigent pas encore le score, d'où les pointillés.
 
 ### 🔹 Diamond Model (relier un évènement)
 
@@ -144,11 +158,12 @@ flowchart LR
 
 Appliqué à l'alerte JA3 du lab purple team (`sid:9000010`, voir Kubernetes-Kind-HA-Lab section 15) :
 **Capacité** = client scripté (`curl`), **Infrastructure** = `192.168.182.50`, **Victime** = la VM
-cible. L'**Adversaire** reste à qualifier : c'est le rôle de l'enrichissement CTI externe.
+cible. L'**Adversaire** est ici connu puisqu'il s'agit d'un test purple team. Sur une attaque réelle, il
+resterait à qualifier.
 
 ### 🔹 Cyber Kill Chain (à quel stade l'attaque en est)
 
-`Reconnaissance → Weaponization → Delivery → Exploitation → Installation → C2 → Actions on objectives`
+`Reconnaissance → Weaponization → Delivery → Exploitation → Installation → Command and Control → Actions on Objectives`
 
 Plus l'interception a lieu tôt dans la chaîne, moins l'incident coûte cher. Un scan de ports
 (`sid:9000001`) = étape 1. Une session RDP hors bastion (règle Wazuh `100201`) = bien plus tard,
@@ -164,9 +179,9 @@ Plus on monte, plus la détection gêne l'attaquant.
 
 Un indicateur bas dans la pyramide (hash, IP) se contourne en quelques minutes. Un **TTP** (sa méthode
 de travail) ne se change pas du jour au lendemain : détecter dessus a beaucoup plus de valeur. La
-règle JA4 du lab (`sid:9000011`, accès direct par IP sans SNI) en est un bon exemple : elle ne dépend
-d'aucune IP ni hash précis, elle détecte un comportement. Ce lab doit toujours indiquer, pour chaque
-indicateur enrichi, sa position dans cette pyramide et pas seulement sa valeur brute.
+règle `100201` du lab (RDP en contournant le bastion) en est un bon exemple : elle ne dépend d'aucune
+IP ni d'aucun hash, elle détecte un comportement. Chaque indicateur enrichi porte sa position dans
+cette pyramide et pas seulement sa valeur brute.
 
 ### 🔹 Courses of Action (que faire)
 
@@ -205,8 +220,10 @@ booléen `threat: true/false` (voir le format JSON en section 2).
   pour un compte à privilèges. Une règle mal calibrée fausse donc le classement.
 - **Une IP interne n'apporte aucun renseignement externe** : c'est le cas des alertes publiées ici.
 - **Une alerte sans compte identifié perd les points d'identité** : elle peut être sous-classée.
-- **Le stade de la Kill Chain et les réponses sont choisis à la main**, règle par règle.
+- **Le stade de la Kill Chain et les réponses sont choisis à la main**, règle par règle : une règle
+  non prévue n'en a pas.
 - **Risque de biais de confirmation** : la même personne a écrit les détections et le score.
+- **Les commandes proposées ne sont pas testées** sur le lab.
 
 ### 🔹 Références
 
@@ -235,7 +252,7 @@ flowchart TB
   subgraph exploitation[" "]
     direction LR
     I["🪪 Contexte identité<br/>rôles, privilèges"]:::okta
-    J["📄 JSON enrichi<br/>et CTI Board"]:::value
+    J["📄 JSON enrichi, STIX<br/>et CTI Board"]:::value
     G["⚖️ IAM-Governance-Roadmap<br/>scoring existant"]:::gov
     I --> J --> G
   end
@@ -289,9 +306,9 @@ flowchart TB
 }
 ```
 
-Ce JSON est le contrat d'interface avec `IAM-Governance-Roadmap` (dashboard statique GitHub Pages) :
-publié comme fichier statique, récupéré côté client par `fetch()`, jamais de backend à ajouter côté
-Governance Roadmap.
+Ce JSON est le contrat d'interface prévu avec `IAM-Governance-Roadmap` (dashboard statique GitHub
+Pages) : un fichier statique, récupéré côté client par `fetch()`, sans backend à ajouter. Governance ne
+le lit pas encore.
 
 ---
 
@@ -310,10 +327,11 @@ Identity-Threat-Intelligence-Lab/
 │   ├── pipeline.py   # 5. enchaînement et export JSON
 │   ├── priority.py   # classement des alertes, point par point
 │   ├── build_board.py # données de CTI Board
+│   ├── commands.py   # commandes proposées à l'analyste
 │   └── export_stix.py # export STIX 2.1
 ├── data/             # alertes du lab reconstituées et identités de Governance
 ├── docs/             # CTI Board (ouvrir docs/index.html)
-├── examples/         # alertes, identités et réponses fictives
+├── examples/         # données fictives de démonstration et export STIX du lab
 └── tests/            # python3 -m unittest discover -s tests
 ```
 
@@ -331,8 +349,8 @@ Chaque niveau du mode opératoire ajoute un besoin au précédent.
 | 3. Vraies alertes | Une instance Wazuh qui produit des alertes, ici celle de [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) |
 
 ⚠️ Aucune IP ni aucun indicateur réel issu d'une source commerciale ou payante ne sera commité dans
-`examples/` : uniquement des valeurs de démonstration (RFC 5737, `203.0.113.0/24` etc.) ou des
-indicateurs déjà publics et dépréciés.
+`examples/` : uniquement des valeurs de démonstration (RFC 5737, `203.0.113.0/24` etc.), des adresses
+privées du lab ou des indicateurs déjà publics et dépréciés.
 
 ---
 
@@ -533,7 +551,9 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Reste à faire | Aujourd'hui |
 |---|---|
 | Afficher de vraies alertes Wazuh dans CTI Board | Les alertes sont reconstituées à partir de détections documentées |
-| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à de vraies alertes |
+| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à de vraies alertes ni corrigés par les avis |
+| Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
+| Essayer les commandes proposées sur le cluster | Écrites, non testées |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
 | Renvoyer le résultat vers IAM-Governance-Roadmap | Le JSON est produit, Governance ne le lit pas encore |
 | Ajouter une visite guidée et une vidéo de démonstration | À venir quand l'application sera plus aboutie |

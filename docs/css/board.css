@@ -64,4 +64,13 @@ button.btn { background:transparent; font:inherit; font-weight:600; cursor:point
 button.btn.glow { background:var(--accent); }
 .right { display:flex; gap:8px; align-items:center; }
 
-#stix { margin-bottom: 14px; }
+.choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.queue + .choice { margin: 14px 0 0; }
+.choice .btn[aria-pressed="true"] { background: #00ff88; color: #04120b; }
+.stage { min-width: 120px; font-size: 0.8rem; opacity: 0.8; }
+.grid + .panel { margin-top: 16px; }
+.task { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; cursor: pointer; }
+.cmd { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin-top: 10px; }
+.cmd small { grid-column: 1 / -1; }
+.cmd code { overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+#comment { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }

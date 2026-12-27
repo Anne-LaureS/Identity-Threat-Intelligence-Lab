@@ -16,11 +16,93 @@ const STATUS = {
   sans_indicateur: "Aucune IP dans les informations consignées.",
   cle_absente: "Clé AbuseIPDB absente.",
 };
-const card = (e, i) => `
+// Suivi du traitement : il reste dans ce navigateur et ne change pas le score.
+const STATES = ["À traiter", "En cours", "Traitée"];
+const VERDICTS = ["Justifiée", "Faux positif"];
+const cases = JSON.parse(localStorage.getItem("cti-cases") || "{}");
+const caseOf = (e) => cases[e.event_id] || { state: STATES[0], done: [], comment: "", verdict: "", log: [] };
+const closed = (e) => caseOf(e).state === STATES[2];
+let wazuhOnly = false;
+let showClosed = false;
+
+function record(e, change, entry) {
+  const item = { ...caseOf(e), ...change };
+  item.log = [...item.log, [new Date().toISOString(), entry]];
+  cases[e.event_id] = item;
+  localStorage.setItem("cti-cases", JSON.stringify(cases));
+}
+const card = (e, i, raw = false) => `
   <li><button type="button" data-alert="${i}">
-    <span class="score ${tone(e.priority.score)}">${e.priority.score}</span>
-    <span>${esc(e.rule.description)}<small>${esc(e.identity || t("compte non consigné"))} · ${t("règle")} ${esc(e.rule.id)}</small></span>
+    <span class="score ${raw ? "low" : tone(e.priority.score)}">${raw ? e.rule.level : e.priority.score}</span>
+    <span>${esc(e.rule.description)}<small>${esc(e.identity || t("compte non consigné"))} · ${t("règle")} ${esc(e.rule.id)}${caseOf(e).state === STATES[0] ? "" : " · " + t(caseOf(e).state)}${caseOf(e).verdict ? " · " + t(caseOf(e).verdict) : ""}</small></span>
   </button></li>`;
+
+// Le même lot d'alertes, classé par Wazuh seul ou avec le contexte.
+function showQueue() {
+  const value = (e) => (wazuhOnly ? e.rule.level : e.priority.score);
+  const open = events.filter((e) => showClosed || !closed(e));
+  const list = wazuhOnly
+    ? [...open].sort((a, b) => b.rule.level - a.rule.level || a.rule.id.localeCompare(b.rule.id))
+    : open;
+  const best = Math.max(...open.map(value));
+  const tied = open.filter((e) => value(e) === best).length;
+  document.getElementById("queue").innerHTML = list.map((e) => card(e, events.indexOf(e), wazuhOnly)).join("");
+  document.getElementById("verdict-line").textContent = !open.length
+    ? t("Toutes les alertes sont traitées.")
+    : wazuhOnly
+      ? `${t("Wazuh seul : alertes à égalité en tête")} : ${tied} (${t("niveau")} ${best})`
+      : `${t("CTI Board : alertes en tête")} : ${tied} (${t("score")} ${best})`;
+  view.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.mode === "wazuh") === wazuhOnly));
+  view.querySelectorAll("#queue [data-alert]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.alert) === wanted));
+}
+
+// Les alertes qui partagent une adresse IP, dans l'ordre de la Kill Chain.
+function linked() {
+  const groups = {};
+  events.forEach((e, i) => e.indicator && (groups[e.indicator.value] ||= []).push([e, i]));
+  const rank = ([e]) => KILL_CHAIN.indexOf(e.kill_chain);
+  return Object.entries(groups).filter(([, list]) => list.length > 1)
+    .map(([ip, list]) => `<h3>${esc(ip)}</h3><ol class="queue">${list.sort((a, b) => rank(a) - rank(b))
+      .map(([e, i]) => `<li><button type="button" data-alert="${i}"><span class="stage">${esc(e.kill_chain || "?")}</span><span>${esc(e.rule.description)}</span></button></li>`).join("")}</ol>`)
+    .join("");
+}
+
+function treatment(e) {
+  const item = caseOf(e);
+  const button = (kind, value, on) => `<button class="btn" type="button" data-${kind}="${value}" aria-pressed="${on}">${value}</button>`;
+  return `
+    <h3>Traitement</h3>
+    <div class="choice">${STATES.map((s) => button("state", s, item.state === s)).join("")}</div>
+    ${(e.actions || []).map(([kind, text], i) => `<label class="task"><input type="checkbox" data-done="${i}" ${item.done.includes(i) ? "checked" : ""}>
+      <span><b>${esc(t(kind))}</b> : <span>${esc(t(text))}</span></span></label>`).join("")}
+    ${(e.commands || []).length ? `<h3>Commandes à lancer soi-même</h3><small>Proposées par le lab, non testées. À relire avant de les lancer avec ses propres droits.</small>
+    ${e.commands.map(([label, command], i) => `<div class="cmd"><small>${esc(t(label))}</small><code>${esc(command)}</code><button class="btn" type="button" data-copy="${i}">Copier</button></div>`).join("")}` : ""}
+    <h3>Commentaire</h3>
+    <textarea id="comment" rows="2" aria-label="Commentaire">${esc(item.comment)}</textarea>
+    <h3>Avis après traitement</h3>
+    <div class="choice">${VERDICTS.map((v) => button("verdict", v, item.verdict === v)).join("")}</div>`;
+}
+
+// Compte rendu de ce qui a été fait, en Markdown.
+function report() {
+  const followed = events.filter((e) => cases[e.event_id]);
+  const block = (e) => {
+    const item = caseOf(e);
+    return [`## ${e.rule.description}`,
+      `- ${t("Règle")} : ${e.rule.id}`,
+      `- ${t("Compte")} : ${e.identity || t("compte non consigné")}`,
+      `- ${t("Score")} : ${e.priority.score}`,
+      `- ${t("Statut")} : ${t(item.state)}`,
+      `- ${t("Avis après traitement")} : ${item.verdict ? t(item.verdict) : "-"}`,
+      `- ${t("Commentaire")} : ${item.comment || "-"}`,
+      "", `### ${t("Mesures réalisées")}`,
+      ...item.done.map((i) => `- ${t(e.actions[i][1])}`),
+      "", `### ${t("Journal")}`,
+      ...item.log.map(([time, entry]) => `- ${time} : ${entry.split(" | ").map((part) => t(part)).join(" : ")}`),
+    ].join("\n");
+  };
+  return [`# ${t("Compte rendu de traitement")}`, ...followed.map(block)].join("\n\n") + "\n";
+}
 
 function detail(e) {
   const who = e.iam_context;
@@ -33,8 +115,7 @@ function detail(e) {
     <small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
     <h3>${t("Pourquoi ce score")} : ${e.priority.score}</h3>
     ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>+${points}</td></tr>`))}
-    ${e.actions ? `<h3>Que faire</h3>
-    ${table(["Action", "Mesure proposée"], e.actions.map(([kind, text]) => `<tr><td>${esc(t(kind))}</td><td>${esc(t(text))}</td></tr>`))}` : ""}
+    ${treatment(e)}
     <h3>Identité concernée</h3>
     ${who
       ? `<b>${esc(e.identity)}</b> · ${esc(who.name)} ${who.department ? "· " + esc(who.department) : ""}
@@ -58,21 +139,26 @@ function detail(e) {
 const TABS = {
   ensemble: ["Vue d'ensemble", () => `
     ${tiles([[events.length, "alertes"],
-             [events.filter((e) => tone(e.priority.score) === "high").length, "à traiter en premier"],
+             [events.filter((e) => tone(e.priority.score) === "high" && !closed(e)).length, "à traiter en premier"],
              [events.filter((e) => e.iam_context?.privileged).length, "sur un compte à privilèges"],
              [people.length, "identités suivies"]])}
     <div class="grid">
-      <section class="panel"><h2>À traiter</h2><ol class="queue">${events.filter((e) => tone(e.priority.score) !== "low").map(card).join("")}</ol></section>
+      <section class="panel"><h2>À traiter</h2><ol class="queue">${events.filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
       <section class="panel"><h2>Où en sont les attaques</h2>
         ${KILL_CHAIN.map((stage) => {
           const n = events.filter((e) => e.kill_chain === stage).length;
           return `<div class="meter"><span>${stage}</span><i style="width:${(n / events.length) * 100}%"></i><b>${n}</b></div>`;
         }).join("")}
       </section>
-    </div>`],
+    </div>
+    ${linked() ? `<section class="panel"><h2>Alertes reliées par la même adresse</h2>${linked()}</section>` : ""}`],
   alertes: ["Alertes", () => `
     <div class="split">
-      <section class="panel"><h2>File d'alertes</h2><button class="btn" id="stix" type="button">Exporter en STIX</button><ol class="queue">${events.map(card).join("")}</ol></section>
+      <section class="panel"><h2>File d'alertes</h2><div class="choice"><button class="btn" type="button" data-mode="cti">CTI Board</button><button class="btn" type="button" data-mode="wazuh">Wazuh seul</button></div>
+        <p id="verdict-line" role="status"></p>
+        <label class="task"><input id="closed" type="checkbox" ${showClosed ? "checked" : ""}> <span>Afficher les alertes traitées</span></label>
+        <ol class="queue" id="queue"></ol>
+        <div class="choice"><button class="btn" id="stix" type="button">Exporter en STIX</button><button class="btn" id="report" type="button">Exporter le compte rendu</button></div></section>
       <article class="panel" id="detail" aria-live="polite"></article>
     </div>`],
   identites: ["Identités", () => `
@@ -139,27 +225,64 @@ function route() {
   document.getElementById("nav").innerHTML = Object.entries(TABS)
     .map(([key, [label]]) => `<a href="#/${key}" ${key === name ? 'aria-current="page"' : ""}>${label}</a>`).join("");
   view.innerHTML = TABS[name][1]();
-  if (name === "alertes" && events.length) select(wanted);
+  if (name === "alertes" && events.length) { showQueue(); select(wanted); }
   if (name === "identites") showPeople();
   translate(document.body);
 }
 
 // Le fichier est préparé par src/build_board.py : le navigateur ne fait que l'enregistrer.
-function downloadStix() {
+function download(name, content) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(window.CTI_STIX, null, 1)], { type: "application/json" }));
-  link.download = "cti-board-stix.json";
+  const text = typeof content === "string" ? content : JSON.stringify(content, null, 1);
+  link.href = URL.createObjectURL(new Blob([text], { type: name.endsWith(".md") ? "text/markdown" : "application/json" }));
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 view.addEventListener("click", (event) => {
-  if (event.target.id === "stix") return downloadStix();
+  const { id, dataset } = event.target;
+  const current = events[wanted];
+  if (id === "stix") return download("cti-board-stix.json", window.CTI_STIX);
+  if (id === "report") return download("cti-board-compte-rendu.md", report());
+  if (dataset.mode) {
+    wazuhOnly = dataset.mode === "wazuh";
+    showQueue();
+    return translate(document.getElementById("queue"));
+  }
+  if (dataset.copy) return navigator.clipboard.writeText(current.commands[Number(dataset.copy)][1]);
+  if (dataset.state) {
+    record(current, { state: dataset.state }, `Statut | ${dataset.state}`);
+    showQueue();
+    return select(wanted);
+  }
+  if (dataset.verdict) {
+    // Un second clic sur le même avis le retire.
+    const verdict = caseOf(current).verdict === dataset.verdict ? "" : dataset.verdict;
+    record(current, { verdict }, `Avis après traitement | ${verdict || "-"}`);
+    showQueue();
+    return select(wanted);
+  }
   const button = event.target.closest("[data-alert]");
   if (!button) return;
   wanted = Number(button.dataset.alert);
   if (document.getElementById("detail")) select(wanted);
   else location.hash = "#/alertes";
+});
+view.addEventListener("change", (event) => {
+  const { id, dataset, checked, value } = event.target;
+  const current = events[wanted];
+  if (id === "closed") {
+    showClosed = checked;
+    showQueue();
+    return translate(document.getElementById("queue"));
+  }
+  if (id === "comment") return record(current, { comment: value }, "Commentaire");
+  if (dataset.done) {
+    const i = Number(dataset.done);
+    const done = caseOf(current).done.filter((n) => n !== i).concat(checked ? [i] : []);
+    record(current, { done }, `${checked ? "Mesure faite" : "Mesure annulée"} | ${current.actions[i][1]}`);
+  }
 });
 view.addEventListener("input", (event) => {
   if (event.target.id === "search" || event.target.id === "privileged") showPeople();
