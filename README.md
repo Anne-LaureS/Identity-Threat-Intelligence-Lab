@@ -33,7 +33,7 @@ résultat exploitable par le scoring existant.
 
 *Lab expérimental : les alertes affichées sont des détections documentées, reconstituées au format Wazuh.*
 
-**Quelle alerte traiter en premier, et pourquoi ?** CTI Board classe les alertes du lab, explique
+**Quelle alerte traiter en premier et pourquoi ?** CTI Board classe les alertes du lab, explique
 chaque point du score et montre quel compte est visé.
 
 ![CTI Board, onglet Alertes : file classée et fiche détaillée](assets/cti-board-alertes.png)
@@ -399,7 +399,7 @@ AbuseIPDB.
    Le résultat attendu est `('ok', {'pulses': 0})` : OTX répond et ne rattache cette adresse à aucune
    campagne.
 
-Le pipeline ne consulte OTX que si AbuseIPDB a répondu, et seulement pour une IP publique. Pour voir la
+Le pipeline ne consulte OTX que si AbuseIPDB a répondu et seulement pour une IP publique. Pour voir la
 note `1` sans aucune clé, ajouter `--simulate-otx examples/otx-simule.json` à la commande du niveau 1 :
 `credibility` passe de `2` à `1`.
 
