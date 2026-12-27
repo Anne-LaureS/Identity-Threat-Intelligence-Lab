@@ -25,7 +25,7 @@ const EN = {
   "Alertes :": "Alerts:", "(détections documentées, reconstituées) · Identités :": "(documented detections, rebuilt) · Identities:",
   "Vue d'ensemble": "Overview", "Alertes": "Alerts", "Identités": "Identities", "Indicateurs": "Indicators", "Méthode": "Method",
   "alertes": "alerts", "à traiter en premier": "to handle first", "sur un compte à privilèges": "on a privileged account", "identités suivies": "identities tracked",
-  "Les trois premières": "Top three", "Où en sont les attaques": "Attack stages", "File d'alertes": "Alert queue",
+  "À traiter": "To handle", "Où en sont les attaques": "Attack stages", "File d'alertes": "Alert queue",
   "compte non consigné": "account not recorded", "règle": "rule", "Règle": "Rule", "date non consignée": "date not recorded",
   "Pourquoi ce score": "Why this score", "Raison": "Reason", "Points": "Points",
   "Gravité de la règle Wazuh": "Wazuh rule severity", "Compte à privilèges": "Privileged account", "IP signalée sur AbuseIPDB": "IP reported on AbuseIPDB",

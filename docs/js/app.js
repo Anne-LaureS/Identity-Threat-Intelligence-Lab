@@ -57,7 +57,7 @@ const TABS = {
              [events.filter((e) => e.iam_context?.privileged).length, "sur un compte à privilèges"],
              [people.length, "identités suivies"]])}
     <div class="grid">
-      <section class="panel"><h2>Les trois premières</h2><ol class="queue">${events.slice(0, 3).map(card).join("")}</ol></section>
+      <section class="panel"><h2>À traiter</h2><ol class="queue">${events.filter((e) => tone(e.priority.score) !== "low").map(card).join("")}</ol></section>
       <section class="panel"><h2>Où en sont les attaques</h2>
         ${KILL_CHAIN.map((stage) => {
           const n = events.filter((e) => e.kill_chain === stage).length;

@@ -41,7 +41,7 @@ chaque point du score et montre quel compte est visé.
 | Écran | Ce qu'on y trouve |
 |---|---|
 | Accueil | Le problème, la méthode et les limites |
-| Vue d'ensemble | Chiffres clés, trois alertes prioritaires, stades de la Kill Chain |
+| Vue d'ensemble | Chiffres clés, alertes à traiter (score de 12 ou plus), stades de la Kill Chain |
 | Alertes | File classée et fiche : score, identité, Diamond Model, MITRE ATT&CK |
 | Identités | Les 92 identités d'IAM-Governance-Roadmap, avec recherche et filtre |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
