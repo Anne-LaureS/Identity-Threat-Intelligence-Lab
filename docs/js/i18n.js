@@ -3,11 +3,11 @@ const EN = {
   "Le problème": "The problem", "Comment ça marche": "How it works", "Les limites": "Limits",
   "Ouvrir l'application": "Open the app", "Ouvrir CTI Board": "Open CTI Board",
   "Traitez d'abord": "Handle first", "ce qui compte.": "what matters.",
-  "CTI Board croise les alertes de détection, le renseignement sur la menace et les droits de chaque compte pour dire quoi regarder en premier.": "CTI Board combines detection alerts, threat intelligence and each account's privileges to tell what to look at first.",
+  "CTI Board croise les alertes de détection, le renseignement sur la menace et les droits de chaque compte pour dire quoi traiter en premier et aider à le faire.": "CTI Board combines detection alerts, threat intelligence and each account's privileges to tell what to handle first and help do it.",
   "Voir la file d'alertes": "See the alert queue", "Comprendre le projet": "About the project",
   "Une alerte ne dit pas qui est menacé.": "An alert does not say who is at risk.",
   "Un SIEM signale une session RDP, un ajout à un groupe ou un jeton réutilisé. Il donne une gravité technique. Il ne dit pas si le compte visé a des privilèges, s'il est déjà à risque ou si l'adresse en cause est connue ailleurs.": "A SIEM reports an RDP session, a group change or a reused token. It gives a technical severity. It does not say whether the targeted account is privileged, already at risk or whether the address is known elsewhere.",
-  "Cinq étapes, un score expliqué.": "Five steps, one explained score.",
+  "Six étapes, un score expliqué.": "Six steps, one explained score.",
   "1. Normaliser": "1. Normalise", "Des alertes Wazuh d'origines diverses deviennent un format unique.": "Wazuh alerts from various sources become a single format.",
   "2. Enrichir": "2. Enrich", "Les IP publiques sont recherchées sur AbuseIPDB et AlienVault OTX. Les IP internes ne sortent jamais.": "Public IPs are looked up on AbuseIPDB and AlienVault OTX. Internal IPs never leave.",
   "3. Noter": "3. Rate", "Chaque renseignement reçoit une note Admiralty et une place dans la Pyramid of Pain.": "Each finding gets an Admiralty rating and a place in the Pyramid of Pain.",
@@ -133,6 +133,9 @@ const EN = {
   "Révoquer les sessions et les jetons Okta": "Revoke Okta sessions and tokens",
   "Lister les suppressions dans le journal Okta": "List deletions in the Okta log",
   "Bloquer l'adresse sur la VM cible": "Block the address on the target VM",
+  "6. Traiter": "6. Handle",
+  "Suivre l'alerte, préparer la commande et garder la trace.": "Track the alert, prepare the command and keep a record.",
+  "Le board n'exécute rien. Les commandes proposées ne sont pas encore testées.": "The board runs nothing. The suggested commands are not tested yet.",
 };
 const LANG = (() => {
   const asked = new URLSearchParams(location.search).get("lang");
