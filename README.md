@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="docs/img/logo.png" width="340" alt="CTI Board : Threat Intelligence, IAM, Risk">
+  <a href="https://anne-laures.github.io/Identity-Threat-Intelligence-Lab/">
+    <img src="assets/cti-board-accueil.png" width="500" alt="CTI Board : traitez d'abord ce qui compte">
+  </a>
 </p>
 
 # 🔭 Identity-Threat-Intelligence-Lab
