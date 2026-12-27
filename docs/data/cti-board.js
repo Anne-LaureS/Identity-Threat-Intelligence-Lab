@@ -49,7 +49,7 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Actions sur les objectifs"
+  "kill_chain": "Actions on Objectives"
  },
  {
   "event_id": "wazuh-100211-r2",
@@ -238,7 +238,7 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Actions sur les objectifs"
+  "kill_chain": "Actions on Objectives"
  },
  {
   "event_id": "wazuh-100401-r6",
@@ -276,7 +276,7 @@ window.CTI_EVENTS = [
     ]
    ]
   },
-  "kill_chain": "Exploitation"
+  "kill_chain": "Delivery"
  }
 ];
 window.CTI_IDENTITIES = [

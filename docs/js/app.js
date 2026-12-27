@@ -6,7 +6,7 @@ const tone = (score) => (score >= 15 ? "high" : score >= 12 ? "mid" : "low");
 const steps = (list, active) => `<div class="steps">${list.map((s) => `<span class="${s === active ? "on" : ""}">${s}</span>`).join("")}</div>`;
 const table = (heads, rows) => `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 const tiles = (list) => `<div class="tiles">${list.map(([n, label]) => `<div class="tile"><b>${n}</b>${label}</div>`).join("")}</div>`;
-const KILL_CHAIN = ["Reconnaissance", "Armement", "Livraison", "Exploitation", "Installation", "Commande et contrôle", "Actions sur les objectifs"];
+const KILL_CHAIN = ["Reconnaissance", "Weaponization", "Delivery", "Exploitation", "Installation", "Command and Control", "Actions on Objectives"];
 const PYRAMID = ["hash", "ip", "domaine", "artefact", "outil", "TTP"];
 const STATUS = {
   non_interroge: "IP interne du lab : elle n'est pas envoyée à AbuseIPDB.",

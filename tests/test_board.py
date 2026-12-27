@@ -13,6 +13,9 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(EVENTS["100211"]["identity"], "adm-cbonnin")
         self.assertEqual(EVENTS["100211"]["iam_context"]["origin"], "IAM-Governance-Roadmap")
 
+    def test_blocked_request_stops_at_delivery(self):
+        self.assertEqual(EVENTS["100401"]["kill_chain"], "Delivery")
+
     def test_score_is_the_sum_of_its_reasons(self):
         for event in EVENTS.values():
             self.assertEqual(event["priority"]["score"], sum(p for _, p in event["priority"]["reasons"]))

@@ -11,9 +11,9 @@ from priority import priority
 ROOT = Path(__file__).resolve().parent.parent
 
 # Stade dans la Cyber Kill Chain : interprétation du lab, règle par règle.
-KILL_CHAIN = {"100201": "Actions sur les objectifs", "100211": "Installation",
+KILL_CHAIN = {"100201": "Actions on Objectives", "100211": "Installation",
               "100304": "Installation", "100312": "Exploitation",
-              "100313": "Actions sur les objectifs", "100401": "Exploitation",
+              "100313": "Actions on Objectives", "100401": "Delivery",  # bloquée : rien d'exploité
               "100502": "Reconnaissance"}
 
 
