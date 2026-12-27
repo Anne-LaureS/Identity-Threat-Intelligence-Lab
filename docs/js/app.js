@@ -113,9 +113,11 @@ function detail(e) {
   return `
     <h2>${esc(e.rule.description)}</h2>
     <small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
+    <div class="cols"><div>
     <h3>${t("Pourquoi ce score")} : ${e.priority.score}</h3>
     ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>+${points}</td></tr>`))}
     ${treatment(e)}
+    </div><div>
     <h3>Identité concernée</h3>
     ${who
       ? `<b>${esc(e.identity)}</b> · ${esc(who.name)} ${who.department ? "· " + esc(who.department) : ""}
@@ -133,7 +135,8 @@ function detail(e) {
     </div>
     <h3>Cyber Kill Chain</h3>${steps(KILL_CHAIN, e.kill_chain)}
     <h3>Pyramid of Pain (indicateur)</h3>${steps(PYRAMID, e.pyramid_of_pain)}
-    <h3>Renseignement externe</h3>${source}`;
+    <h3>Renseignement externe</h3>${source}
+    </div></div>`;
 }
 
 const TABS = {
