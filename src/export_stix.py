@@ -1,4 +1,4 @@
-"""Exporte les alertes enrichies en STIX 2.1, le format lu par des plateformes comme OpenCTI.
+"""Exporte les alertes enrichies en STIX 2.1, le format standard d'échange du renseignement.
 
   python3 src/export_stix.py                                 # alertes publiées du lab
   python3 src/export_stix.py --alerts /tmp/alertes.jsonl     # vraies alertes, gardées dans out/
