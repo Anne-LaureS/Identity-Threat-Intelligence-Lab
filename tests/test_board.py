@@ -1,9 +1,10 @@
+import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from build_board import build  # noqa: E402
+from build_board import build, for_governance  # noqa: E402
 
 EVENTS = {e["rule"]["id"]: e for e in build()}
 
@@ -22,6 +23,14 @@ class BoardTest(unittest.TestCase):
 
     def test_nothing_internal_is_sent_outside(self):
         self.assertTrue(all(e["source"] is None for e in EVENTS.values()))
+
+
+class GovernanceExportTest(unittest.TestCase):
+    def test_only_alerts_with_an_account_and_the_published_file_is_current(self):
+        expected = for_governance(build())
+        self.assertTrue(all(item["identity"] for item in expected))
+        published = Path(__file__).resolve().parent.parent / "docs" / "data" / "cti-alerts.json"
+        self.assertEqual(json.loads(published.read_text(encoding="utf-8")), expected)
 
 
 class RealAlertTest(unittest.TestCase):

@@ -23,7 +23,7 @@ Ce lab prolonge trois projets déjà en place :
 - [**Kubernetes-Kind-HA-Lab**](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) : la détection
   (SIEM Wazuh, réseau pfSense/Suricata, WAF, Zero Trust Okta) : la source des alertes.
 - [**IAM-Governance-Roadmap**](https://github.com/Anne-LaureS/IAM-Governance-Roadmap) : le scoring du
-  risque IAM : la source des identités et, à terme, le consommateur du renseignement produit ici.
+  risque IAM : la source des identités. Ses fiches affichent en retour les alertes de CTI Board.
 - [**IAM-Access-Recertification**](https://github.com/Anne-LaureS/IAM-Access-Recertification) : le registre
   des comptes techniques : leur propriétaire, leurs droits et le résultat de leur revue.
 
@@ -311,9 +311,9 @@ flowchart TB
 }
 ```
 
-Ce JSON est le contrat d'interface prévu avec `IAM-Governance-Roadmap` (dashboard statique GitHub
-Pages) : un fichier statique, récupéré côté client par `fetch()`, sans backend à ajouter. Governance ne
-le lit pas encore.
+Le lien avec `IAM-Governance-Roadmap` passe par un fichier statique, sans serveur : CTI Board publie
+[`docs/data/cti-alerts.json`](docs/data/cti-alerts.json) (compte, règle, description, score) et la fiche
+identité d'AccessRisk le lit par `fetch()`. Seules les alertes publiées y figurent, jamais les vraies.
 
 ---
 
@@ -561,7 +561,6 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Essayer toutes les commandes proposées | Sur DC1 : session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Restent `logoff`, Okta et `iptables` |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
-| Renvoyer le résultat vers IAM-Governance-Roadmap | Le JSON est produit, Governance ne le lit pas encore |
 | Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 
 ---

@@ -1,0 +1,26 @@
+[
+ {
+  "identity": "Administrateur",
+  "rule": "100201",
+  "description": "RDP hors bastion sur DC1 : session ouverte par SOCIETY\\Administrateur",
+  "score": 15
+ },
+ {
+  "identity": "adm-cbonnin",
+  "rule": "100211",
+  "description": "Privilège accordé hors JIT : adm-cbonnin ajouté à PAM-Privileged-Test",
+  "score": 15
+ },
+ {
+  "identity": "wazuh-okta-logs",
+  "rule": "100304",
+  "description": "Okta : rôle Read-only Admin accordé à wazuh-okta-logs",
+  "score": 15
+ },
+ {
+  "identity": "iam-jml-provisioning",
+  "rule": "100313",
+  "description": "Okta : utilisateur supprimé par iam-jml-provisioning",
+  "score": 13
+ }
+]

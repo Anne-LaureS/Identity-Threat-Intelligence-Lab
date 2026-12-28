@@ -152,6 +152,12 @@ def identities(events):
             for login in logins]
 
 
+def for_governance(events):
+    """Ce que AccessRisk (IAM-Governance-Roadmap) lit : les alertes publiées qui visent un compte."""
+    return [{"identity": e["identity"], "rule": e["rule"]["id"], "description": e["rule"]["description"],
+             "score": e["priority"]["score"]} for e in events if e["identity"]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--alerts", help="alertes Wazuh réelles, une par ligne")
@@ -170,6 +176,9 @@ def main():
         content["CTI_LOCAL"] = True
     out.write_text("".join(f"window.{name} = {json.dumps(value, indent=1, ensure_ascii=False)};\n"
                            for name, value in content.items()), encoding="utf-8")
+    if not args.alerts:  # jamais les alertes réelles
+        (out.parent / "cti-alerts.json").write_text(
+            json.dumps(for_governance(events), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(events)} alertes et {len(content['CTI_IDENTITIES'])} identités écrites dans {out.relative_to(ROOT)}")
 
 
