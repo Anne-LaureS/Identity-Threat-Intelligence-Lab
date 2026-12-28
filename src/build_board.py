@@ -6,6 +6,7 @@
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 
 from commands import commands
@@ -91,6 +92,37 @@ FROM_SIEM = {"repo": "Wazuh", "detail": "Alerte exportée du SIEM"}
 PUBLISHED = ROOT / "data" / "alertes-lab.jsonl"
 
 
+def group(events):
+    """Une seule ligne pour les répétitions d'une même alerte (règle, compte, source, message)."""
+    groups = {}
+    for event in events:
+        # Sans les paramètres de l'adresse web, qui changent à chaque requête.
+        message = re.sub(r"\?\S*", "", event["rule"]["description"])
+        message = re.sub(r"(\d+\.\d+\.\d+\.\d+):\d+ ->", r"\1 ->", message)  # ni du port source
+        key = (event["rule"]["id"], event["identity"], (event.get("indicator") or {}).get("value"), message)
+        groups.setdefault(key, []).append((event, message))
+    result = []
+    for members in groups.values():
+        event, message = members[-1]
+        hours = {}
+        for e, _ in members:
+            if len(e.get("timestamp") or "") >= 13:  # une date sans heure ne se place pas sur la courbe
+                hour = e["timestamp"][:13]
+                hours[hour] = hours.get(hour, 0) + 1
+        if hours:
+            event = {**event, "hours": hours}
+        if len(members) > 1:
+            times = sorted(e["timestamp"] for e, _ in members if e.get("timestamp"))
+            # L'identifiant de la première occurrence reste le même : le suivi n'est pas perdu.
+            first = min((e for e, _ in members), key=lambda e: e.get("timestamp") or "")
+            event = {**event, "rule": {**event["rule"], "description": message}, "count": len(members),
+                     "event_id": first.get("event_id")}
+            if times:
+                event.update(first_seen=times[0], timestamp=times[-1])
+        result.append(event)
+    return result
+
+
 def build(alerts=PUBLISHED, tlp="CLEAR"):
     directory = governance_directory(ROOT / "data" / "governance-identity-risk.json")
     events = []
@@ -102,7 +134,7 @@ def build(alerts=PUBLISHED, tlp="CLEAR"):
                          kill_chain=KILL_CHAIN.get(event["rule"]["id"]),
                          actions=ACTIONS.get(event["rule"]["id"]), commands=commands(event))
             events.append(event)
-    return sorted(events, key=lambda e: e["priority"]["score"], reverse=True)
+    return sorted(group(events), key=lambda e: e["priority"]["score"], reverse=True)
 
 
 def identities(events):
@@ -111,7 +143,7 @@ def identities(events):
     count = {}
     for event in events:
         login = (event["identity"] or "").lower()
-        count[login] = count.get(login, 0) + 1
+        count[login] = count.get(login, 0) + event.get("count", 1)
     directory = governance_directory(path)
     logins = [p["identityId"] for p in json.loads(path.read_text(encoding="utf-8"))["identities"]]
     people = {login.lower() for login in logins}

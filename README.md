@@ -53,7 +53,7 @@ de l'onglet Alertes montre la différence.
 1. La passer de « À traiter » à « En cours » puis « Traitée ».
 2. Cocher les mesures réalisées. Pour plusieurs règles, la commande est préparée : on la copie, on la
    relit et on la lance soi-même.
-3. Ajouter un commentaire, donner son avis puis exporter le compte rendu.
+3. Ajouter un commentaire, donner son avis puis exporter le compte rendu en PDF.
 
 Le board **n'exécute rien** : il est public et sans serveur, il ne doit détenir aucun identifiant
 d'administrateur. Le suivi reste dans le navigateur.
@@ -63,8 +63,8 @@ d'administrateur. Le suivi reste dans le navigateur.
 | Écran | Ce qu'on y trouve |
 |---|---|
 | Accueil | Le problème, la méthode et les limites |
-| Vue d'ensemble | Chiffres clés, alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
-| Alertes | File classée ou vue Wazuh seul, fiche (score, traitement, commandes, identité, Diamond Model, MITRE ATT&CK), export STIX et compte rendu |
+| Vue d'ensemble | Chiffres clés, répartition par priorité, courbe par heure (si les alertes sont datées), alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
+| Alertes | File classée ou vue Wazuh seul, fiche (score, traitement, commandes, identité, Diamond Model, MITRE ATT&CK), export STIX et compte rendu PDF. Les répétitions d'une même alerte tiennent sur une ligne |
 | Identités | Les 92 identités d'IAM-Governance-Roadmap et les comptes techniques, avec recherche et filtre |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
 | Méthode | Calcul du score, réponses possibles, notation Admiralty, Pyramid of Pain, TLP |
@@ -508,13 +508,14 @@ note `1` sans aucune clé, ajouter `--simulate-otx examples/otx-simule.json` à 
 Il faut le cluster de
 [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) démarré.
 
-1. Récupérer les dernières alertes du lab sur chaque manager :
+1. Récupérer les alertes du lab sur chaque manager. Wazuh les range par jour : la commande lit aussi les
+   jours précédents, compressés ou non.
 
    ```bash
    for p in master worker; do
-     kubectl exec -n wazuh wazuh-manager-$p-0 -- \
-       grep -E '"id":"(100201|100211|100212|100303|100304|100312|100313|100401|100502)"' \
-       /var/ossec/logs/alerts/alerts.json | tail -10
+     kubectl exec -n wazuh wazuh-manager-$p-0 -c wazuh-manager -- sh -c \
+       'cd /var/ossec/logs/alerts; find . -mindepth 2 -name "*.json" -exec cat {} +; find . -name "*.json.gz" -exec zcat {} +' |
+       grep -E '"id":"(100201|100211|100212|100303|100304|100312|100313|100401|100502)"'
    done > /tmp/alerte-reelle.jsonl
    ```
 
@@ -553,8 +554,8 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 
 | Reste à faire | Aujourd'hui |
 |---|---|
-| Afficher de vraies alertes Wazuh dans CTI Board | Les alertes sont retranscrites à partir de détections documentées |
-| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à de vraies alertes ni corrigés par les avis |
+| Publier des alertes venues du SIEM avec leur compte | Essayé en local sur de vraies alertes WAF et Suricata, sans compte. Restent celles de DC1 et d'Okta |
+| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à des alertes réelles avec un compte ni corrigés par les avis |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Essayer les commandes proposées sur le cluster | Écrites, non testées |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |

@@ -34,8 +34,42 @@ function record(e, change, entry) {
 const card = (e, i, raw = false) => `
   <li><button type="button" data-alert="${i}">
     <span class="score ${raw ? "low" : tone(e.priority.score)}">${raw ? e.rule.level : e.priority.score}</span>
-    <span>${esc(e.rule.description)}<small>${esc(e.identity || t("compte non consigné"))} · ${t("règle")} ${esc(e.rule.id)}${caseOf(e).state === STATES[0] ? "" : " · " + t(caseOf(e).state)}${caseOf(e).verdict ? " · " + t(caseOf(e).verdict) : ""}</small></span>
+    <span>${esc(e.rule.description)}<small>${esc(e.identity || t("compte non consigné"))} · ${t("règle")} ${esc(e.rule.id)}${e.count ? " · × " + e.count : ""}${caseOf(e).state === STATES[0] ? "" : " · " + t(caseOf(e).state)}${caseOf(e).verdict ? " · " + t(caseOf(e).verdict) : ""}</small></span>
   </button></li>`;
+
+const LEVELS = [["high", "À traiter en premier", "15 et plus"], ["mid", "Important", "12 à 14"], ["low", "À surveiller", "moins de 12"]];
+const total = (list) => list.reduce((n, e) => n + (e.count || 1), 0);
+
+// Combien de lignes dans chaque niveau de priorité, avec la légende des couleurs.
+function priorities() {
+  const rows = LEVELS.map(([key, label, range]) => [key, label, range, events.filter((e) => tone(e.priority.score) === key).length]);
+  return `<section class="panel"><h2>${t("Répartition par priorité")}</h2>
+    <div class="share">${rows.filter(([, , , n]) => n).map(([key, label, , n]) => `<i class="${key}" style="flex:${n}" title="${t(label)} : ${n}"></i>`).join("")}</div>
+    <ul class="legend">${rows.map(([key, label, range, n]) => `<li><i class="${key}"></i>${t(label)} <b>${n}</b><small>${t("score")} ${t(range)}</small></li>`).join("")}</ul>
+  </section>`;
+}
+
+// Courbe des alertes par heure. Sans assez de dates, rien n'est dessiné.
+function timeline() {
+  const hours = {};
+  events.forEach((e) => Object.entries(e.hours || {}).forEach(([h, n]) => { hours[h] = (hours[h] || 0) + n; }));
+  const keys = Object.keys(hours).sort();
+  if (keys.length < 3) return "";
+  const at = (h) => Date.parse(h + ":00:00Z") / 36e5;
+  const first = at(keys[0]), span = Math.max(at(keys[keys.length - 1]) - first, 1);
+  const series = Array.from({ length: span + 1 }, (_, i) => [new Date((first + i) * 36e5).toISOString().slice(0, 13), 0]);
+  keys.forEach((h) => { series[at(h) - first][1] = hours[h]; });
+  const max = Math.max(...Object.values(hours));
+  const x = (i) => 10 + (i / span) * 980, y = (n) => 150 - (n / max) * 130;
+  const line = series.map(([, n], i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
+  const label = (h) => `${h.slice(8, 10)}/${h.slice(5, 7)} ${h.slice(11)} h`;
+  return `<section class="panel"><h2>${t("Alertes dans le temps")}</h2><small>${t("Par heure (UTC)")} · max ${max}</small>
+    <svg class="curve" viewBox="0 0 1000 175" role="img" aria-label="${t("Alertes dans le temps")}">
+      <path d="M10 150 H990" class="axis"/><polygon points="10,150 ${line} 990,150" class="area"/><polyline points="${line}"/>
+      ${series.map(([h, n], i) => (n ? `<circle cx="${x(i)}" cy="${y(n)}" r="4"><title>${label(h)} : ${n}</title></circle>` : "")).join("")}
+      <text x="10" y="170">${label(series[0][0])}</text><text x="990" y="170" text-anchor="end">${label(series[span][0])}</text>
+    </svg></section>`;
+}
 
 // Le même lot d'alertes, classé par Wazuh seul ou avec le contexte.
 function showQueue() {
@@ -83,25 +117,72 @@ function treatment(e) {
     <div class="choice">${VERDICTS.map((v) => button("verdict", v, item.verdict === v)).join("")}</div>`;
 }
 
-// Compte rendu de ce qui a été fait, en Markdown.
+// Compte rendu de ce qui a été fait : une page autonome, lisible et imprimable en PDF.
+// Tout texte venant d'une alerte passe par esc : une adresse bloquée par le WAF est écrite par l'attaquant.
 function report() {
   const followed = events.filter((e) => cases[e.event_id]);
+  const count = (key) => events.filter((e) => tone(e.priority.score) === key).length;
+  const description = (e) => esc(e.rule.description) + (e.count ? ` <b class="times">× ${e.count}</b>` : "");
+  const rows = events.map((e) => `<tr><td><span class="score ${tone(e.priority.score)}">${e.priority.score}</span></td>
+    <td>${description(e)}<small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.identity || t("compte non consigné"))}</small></td>
+    <td>${t(caseOf(e).state)}</td></tr>`).join("");
   const block = (e) => {
     const item = caseOf(e);
-    return [`## ${e.rule.description}`,
-      `- ${t("Règle")} : ${e.rule.id}`,
-      `- ${t("Compte")} : ${e.identity || t("compte non consigné")}`,
-      `- ${t("Score")} : ${e.priority.score}`,
-      `- ${t("Statut")} : ${t(item.state)}`,
-      `- ${t("Avis après traitement")} : ${item.verdict ? t(item.verdict) : "-"}`,
-      `- ${t("Commentaire")} : ${item.comment || "-"}`,
-      "", `### ${t("Mesures réalisées")}`,
-      ...item.done.map((i) => `- ${t(e.actions[i][1])}`),
-      "", `### ${t("Journal")}`,
-      ...item.log.map(([time, entry]) => `- ${time} : ${entry.split(" | ").map((part) => t(part)).join(" : ")}`),
-    ].join("\n");
+    return `<article class="${tone(e.priority.score)}"><h3>${description(e)}</h3>
+      <p><b>${t("Statut")}</b> : ${t(item.state)} · <b>${t("Avis après traitement")}</b> : ${item.verdict ? t(item.verdict) : "-"}</p>
+      <p><b>${t("Commentaire")}</b> : ${esc(item.comment || "-")}</p>
+      ${item.done.length ? `<h4>${t("Mesures réalisées")}</h4><ul>${item.done.map((i) => `<li>${esc(t(e.actions[i][1]))}</li>`).join("")}</ul>` : ""}
+      <h4>${t("Journal")}</h4><ul>${item.log.map(([time, entry]) => `<li>${esc(time.slice(0, 16).replace("T", " "))} : ${esc(entry.split(" | ").map((part) => t(part)).join(" : "))}</li>`).join("")}</ul></article>`;
   };
-  return [`# ${t("Compte rendu de traitement")}`, ...followed.map(block)].join("\n\n") + "\n";
+  return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src file: http: https:">
+<title>${t("Compte rendu de traitement")}</title><style>
+* { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { margin:0; background:#eef3f0; color:#12231b; font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width:900px; margin:24px auto; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.08); }
+header { background:#06140e; color:#e6fff2; padding:26px 32px; border-bottom:4px solid #00ff88; }
+@page { margin:10mm; }
+header img { width:52px; height:52px; border-radius:12px; vertical-align:middle; margin-right:14px; }
+header span { font-size:28px; font-weight:800; vertical-align:middle; } header b { color:#00ff88; } header h1 { margin:14px 0 2px; font-size:24px; } header small { color:#8fb8a4; }
+section { padding:20px 32px; } h2 { font-size:16px; color:#0b5c3b; margin:0 0 12px; }
+.tiles { display:flex; gap:12px; flex-wrap:wrap; }
+.tiles div { flex:1; min-width:150px; border:1px solid #dbe5df; border-top:4px solid #06140e; border-radius:10px; padding:10px 14px; }
+.tiles div.high { border-top-color:#e0314b; } .tiles div.mid { border-top-color:#e6a700; } .tiles div.low { border-top-color:#5b93b0; }
+.tiles strong { display:block; font-size:26px; }
+table { width:100%; border-collapse:collapse; } th { text-align:left; font-size:12px; color:#5d7268; border-bottom:2px solid #06140e; padding:6px; }
+td { padding:10px 6px; border-bottom:1px solid #e3ebe6; vertical-align:top; overflow-wrap:anywhere; }
+small { display:block; color:#5d7268; } td:last-child { white-space:nowrap; }
+.score { display:inline-grid; place-items:center; width:36px; height:36px; border-radius:8px; font-weight:700; }
+.score.high { background:#fde3e7; color:#b3132c; } .score.mid { background:#fff1c9; color:#7a5600; } .score.low { background:#e1eef4; color:#2c5d75; }
+.times { background:#06140e; color:#00ff88; border-radius:999px; padding:1px 8px; font-size:12px; white-space:nowrap; }
+article { border:1px solid #dbe5df; border-left:5px solid #5b93b0; border-radius:10px; padding:6px 18px; margin-bottom:14px; overflow-wrap:anywhere; break-inside:avoid; }
+article.high { border-left-color:#e0314b; } article.mid { border-left-color:#e6a700; }
+h3 { font-size:14px; } h4 { margin:10px 0 4px; font-size:12px; text-transform:uppercase; color:#5d7268; } tr { break-inside:avoid; }
+footer { padding:14px 32px; font-size:12px; color:#5d7268; border-top:1px solid #e3ebe6; }
+@media print { body { background:#fff; } main { margin:0; box-shadow:none; max-width:none; } }
+</style></head><body><main>
+<header><img src="${esc(new URL("img/icon.png", location.href).href)}" alt=""><span>CTI <b>Board</b></span><h1>${t("Compte rendu de traitement")}</h1><small>${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC</small></header>
+<section class="tiles"><div><strong>${total(events)}</strong>${t("alertes")}</div>
+${LEVELS.map(([key, label]) => `<div class="${key}"><strong>${count(key)}</strong>${t(label)}</div>`).join("")}</section>
+<section><h2>${t("Toutes les alertes")}</h2><table><tr><th>${t("Score")}</th><th>${t("Alerte")}</th><th>${t("Statut")}</th></tr>${rows}</table></section>
+<section><h2>${t("Alertes traitées ou commentées")}</h2>${followed.length ? followed.map(block).join("") : `<p>${t("Aucune alerte n'a encore été traitée.")}</p>`}</section>
+<footer>${t("Document produit par CTI Board, lab expérimental. L'outil n'exécute aucune commande.")}</footer>
+</main></body></html>`;
+}
+
+// Le navigateur fait le PDF : la page du compte rendu est imprimée depuis un cadre invisible.
+function printReport() {
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "position:fixed;width:0;height:0;border:0;";
+  frame.srcdoc = report();
+  frame.onload = () => {
+    const title = document.title;
+    document.title = "cti-board-compte-rendu"; // nom proposé pour le fichier PDF
+    frame.contentWindow.print();
+    document.title = title;
+    setTimeout(() => frame.remove(), 60000);
+  };
+  document.body.appendChild(frame);
 }
 
 function detail(e) {
@@ -112,7 +193,7 @@ function detail(e) {
     : esc(STATUS[e.enrichment_status] || e.enrichment_status);
   return `
     <h2>${esc(e.rule.description)}</h2>
-    <small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
+    <small>${t("Règle")} ${esc(e.rule.id)} · ${e.count ? "× " + e.count + " · " : ""}${e.first_seen ? esc(e.first_seen) + " → " : ""}${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
     <div class="cols"><div>
     <h3>${t("Pourquoi ce score")} : ${e.priority.score}</h3>
     ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>+${points}</td></tr>`))}
@@ -141,12 +222,14 @@ function detail(e) {
 
 const TABS = {
   ensemble: ["Vue d'ensemble", () => `
-    ${tiles([[events.length, "alertes"],
+    ${tiles([[total(events), "alertes"],
              [events.filter((e) => tone(e.priority.score) === "high" && !closed(e)).length, "à traiter en premier"],
              [events.filter((e) => e.iam_context?.privileged).length, "sur un compte à privilèges"],
              [people.length, "identités suivies"]])}
+    ${priorities()}
+    ${timeline()}
     <div class="grid">
-      <section class="panel"><h2>À traiter</h2><ol class="queue">${events.filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
+      <section class="panel"><h2>À traiter</h2>${events.some((e) => tone(e.priority.score) !== "low" && !closed(e)) ? "" : `<small>${t("Aucune alerte de niveau important à traiter.")}</small>`}<ol class="queue">${events.filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
       <section class="panel"><h2>Où en sont les attaques</h2>
         ${KILL_CHAIN.map((stage) => {
           const n = events.filter((e) => e.kill_chain === stage).length;
@@ -161,7 +244,7 @@ const TABS = {
         <p id="verdict-line" role="status"></p>
         <label class="task"><input id="closed" type="checkbox" ${showClosed ? "checked" : ""}> <span>Afficher les alertes traitées</span></label>
         <ol class="queue" id="queue"></ol>
-        <div class="choice"><button class="btn" id="stix" type="button">Exporter en STIX</button><button class="btn" id="report" type="button">Exporter le compte rendu</button></div></section>
+        <div class="choice"><button class="btn" id="stix" type="button">Exporter en STIX</button><button class="btn" id="report" type="button">Exporter le compte rendu (PDF)</button></div></section>
       <article class="panel" id="detail" aria-live="polite"></article>
     </div>`],
   identites: ["Identités", () => `
@@ -237,7 +320,7 @@ function route() {
 function download(name, content) {
   const link = document.createElement("a");
   const text = typeof content === "string" ? content : JSON.stringify(content, null, 1);
-  link.href = URL.createObjectURL(new Blob([text], { type: name.endsWith(".md") ? "text/markdown" : "application/json" }));
+  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -247,7 +330,7 @@ view.addEventListener("click", (event) => {
   const { id, dataset } = event.target;
   const current = events[wanted];
   if (id === "stix") return download("cti-board-stix.json", window.CTI_STIX);
-  if (id === "report") return download("cti-board-compte-rendu.md", report());
+  if (id === "report") return printReport();
   if (dataset.mode) {
     wazuhOnly = dataset.mode === "wazuh";
     showQueue();
