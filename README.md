@@ -406,8 +406,7 @@ Deux évènements doivent s'afficher :
 ## Exporter en STIX 2.1 (sans clé ni cluster)
 
 [STIX](https://oasis-open.github.io/cti-documentation/) est le format standard d'échange du
-renseignement sur la menace, lu par des plateformes comme
-[OpenCTI](https://github.com/OpenCTI-Platform/opencti).
+renseignement sur la menace.
 
 ```bash
 python3 src/export_stix.py
@@ -428,7 +427,7 @@ Le résultat est écrit dans [`examples/cti-board-stix.json`](examples/cti-board
 
 Un `indicator` n'est créé que pour une IP publique jugée suspecte par la source externe. Les alertes
 publiées ne contiennent que des IP internes : le fichier n'en a donc aucun. Il a été contrôlé avec le
-validateur officiel d'OASIS (`stix2-validator`). L'import dans une plateforme reste à essayer.
+validateur officiel d'OASIS (`stix2-validator`).
 
 Sur de vraies alertes, ajouter `--alerts /tmp/alerte-reelle.jsonl` : le fichier part alors dans `out/`,
 ignoré par Git et marqué `AMBER`.
@@ -558,7 +557,6 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Reste à faire | Aujourd'hui |
 |---|---|
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
-| Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Changer réellement un mot de passe depuis la commande proposée | Simulé avec `-WhatIf` sur DC1 |
 | Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 
