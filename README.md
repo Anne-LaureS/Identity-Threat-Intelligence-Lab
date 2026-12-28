@@ -39,7 +39,7 @@ lesquelles menacent un compte à privilèges ou déjà à risque et doivent êtr
 
 ## 🖥️ L'application : CTI Board
 
-*Lab expérimental : les alertes affichées sont des détections documentées, reconstituées au format Wazuh.*
+*Lab expérimental : les alertes affichées sont des détections documentées, retranscrites au format Wazuh.*
 
 **Quelle alerte traiter en premier, pourquoi et comment ?** CTI Board classe les alertes du lab,
 explique chaque point du score, montre quel compte est visé puis accompagne le traitement.
@@ -332,7 +332,7 @@ Identity-Threat-Intelligence-Lab/
 │   ├── build_board.py # données de CTI Board
 │   ├── commands.py   # commandes proposées à l'analyste
 │   └── export_stix.py # export STIX 2.1
-├── data/             # alertes reconstituées, identités de Governance et comptes techniques
+├── data/             # alertes retranscrites, identités de Governance et comptes techniques
 ├── docs/             # CTI Board (ouvrir docs/index.html)
 ├── examples/         # données fictives de démonstration et export STIX du lab
 └── tests/            # python3 -m unittest discover -s tests
@@ -553,7 +553,7 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 
 | Reste à faire | Aujourd'hui |
 |---|---|
-| Afficher de vraies alertes Wazuh dans CTI Board | Les alertes sont reconstituées à partir de détections documentées |
+| Afficher de vraies alertes Wazuh dans CTI Board | Les alertes sont retranscrites à partir de détections documentées |
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à de vraies alertes ni corrigés par les avis |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Essayer les commandes proposées sur le cluster | Écrites, non testées |
