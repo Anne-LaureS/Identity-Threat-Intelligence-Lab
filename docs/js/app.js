@@ -69,15 +69,19 @@ function priorities() {
 // Le niveau est celui d'avant les avis : sinon l'avis fausserait sa propre mesure.
 function accuracy() {
   const judged = events.filter((e) => caseOf(e).verdict);
-  const rows = LEVELS.map(([key, label]) => {
+  const cards = LEVELS.map(([key, label]) => {
     const list = judged.filter((e) => tone(base.get(e).score) === key);
     const right = list.filter((e) => caseOf(e).verdict === VERDICTS[0]).length;
-    return `<tr><td>${t(label)}</td><td>${list.length}</td><td>${right}</td><td>${list.length ? Math.round((100 * right) / list.length) + " %" : "-"}</td></tr>`;
+    const share = list.length ? Math.round((100 * right) / list.length) : null;
+    return `<div class="judge ${key}-edge"><span>${t(label)}</span><b>${share === null ? "-" : share + " %"}</b>
+      <div class="gauge"><i class="${key}" style="width:${share || 0}%"></i></div>
+      <small>${list.length ? `${right} / ${list.length} ${t("jugées justifiées")}` : t("aucune alerte notée")}</small></div>`;
   });
-  return `<section class="panel"><h2>${t("Le score a-t-il vu juste ?")}</h2>
-    <small>${judged.length} / ${events.length} ${t("alertes notées")}</small>
-    ${judged.length ? table(["Niveau de priorité", "Alertes notées", "Justifiées", "Part justifiée"].map((h) => t(h)), rows)
-      : `<p>${t("Notez les alertes « Justifiée » ou « Faux positif » pour mesurer le classement.")}</p>`}</section>`;
+  return `<section class="panel verdicts"><h2>${t("Le score a-t-il vu juste ?")}</h2>
+    <p>${judged.length
+      ? `${judged.length} / ${events.length} ${t("alertes notées")}. ${t("Un bon score a beaucoup d'alertes justifiées en haut et peu en bas.")}`
+      : t("Notez les alertes « Justifiée » ou « Faux positif » pour mesurer le classement.")}</p>
+    <div class="judges">${cards.join("")}</div></section>`;
 }
 
 // Courbe des alertes par heure. Sans assez de dates, rien n'est dessiné.
@@ -258,9 +262,9 @@ const TABS = {
              [events.filter((e) => tone(e.priority.score) === "high" && !closed(e)).length, "à traiter en premier"],
              [events.filter((e) => e.iam_context?.privileged).length, "sur un compte à privilèges"],
              [people.length, "identités suivies"]])}
+    ${accuracy()}
     ${priorities()}
     ${timeline()}
-    ${accuracy()}
     <div class="grid">
       <section class="panel"><h2>À traiter</h2>${events.some((e) => tone(e.priority.score) !== "low" && !closed(e)) ? "" : `<small>${t("Aucune alerte de niveau important à traiter.")}</small>`}<ol class="queue">${ranked().filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
       <section class="panel"><h2>Où en sont les attaques</h2>

@@ -157,6 +157,8 @@ const EN = {
   "Alertes traitées ou commentées": "Handled or commented alerts",
   "Document produit par CTI Board, lab expérimental. L'outil n'exécute aucune commande.": "Produced by CTI Board, an experimental lab. The tool runs no command.",
   "Enregistrer": "Save",
+  "jugées justifiées": "judged true positives", "aucune alerte notée": "no alert judged",
+  "Un bon score a beaucoup d'alertes justifiées en haut et peu en bas.": "A good score has many true positives at the top and few at the bottom.",
   "Le score a-t-il vu juste ?": "Did the score get it right?", "alertes notées": "alerts judged", "Alertes notées": "Alerts judged",
   "Niveau de priorité": "Priority level", "Justifiées": "True positives", "Part justifiée": "Share of true positives",
   "Notez les alertes « Justifiée » ou « Faux positif » pour mesurer le classement.": "Mark alerts as true or false positive to measure the ranking.",

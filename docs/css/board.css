@@ -74,6 +74,15 @@ th { color:var(--muted); font-weight:600; font-size:12px; }
         background:var(--card); border:1px solid var(--accent); border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.6); }
 .tour p { margin:0 0 12px; } .tour div { display:flex; gap:10px; align-items:center; justify-content:flex-end; }
 .tour small { margin-right:auto; }
+.verdicts { border-color:var(--accent); box-shadow:0 0 22px rgba(0,255,136,.18); }
+.verdicts h2 { font-size:22px; }
+.judges { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+.judge { background:#000; border:1px solid var(--line); border-left-width:5px; border-radius:12px; padding:14px 18px; }
+.judge span { font-weight:600; } .judge b { display:block; font-size:44px; line-height:1.2; }
+.high-edge { border-left-color:var(--red); } .mid-edge { border-left-color:var(--amber); } .low-edge { border-left-color:var(--calm); }
+.gauge { height:8px; border-radius:4px; background:var(--line); margin:6px 0; overflow:hidden; }
+.gauge i { display:block; height:100%; }
+.gauge i.high { background:var(--red); } .gauge i.mid { background:var(--amber); } .gauge i.low { background:var(--calm); }
 .found { display:flex; align-items:center; gap:12px; margin:0 0 12px; }
 .diamond { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .diamond div { border:1px solid var(--line); border-radius:10px; padding:10px; }
