@@ -559,7 +559,7 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Traiter de vraies alertes Okta | Essayé en local sur de vraies alertes de DC1 (avec leur compte), WAF et Suricata. Les vraies alertes restent sur la machine, elles ne sont pas publiées |
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
-| Essayer toutes les commandes proposées | Sur DC1 : session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Restent `logoff`, Okta et `iptables` |
+| Essayer toutes les commandes proposées | Sur DC1 : voir et fermer une session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Restent Okta et `iptables` |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
 | Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 
