@@ -12,6 +12,7 @@
 ![Wazuh](https://img.shields.io/badge/Wazuh-3585F9?logoColor=white)
 ![AbuseIPDB](https://img.shields.io/badge/AbuseIPDB-FF5722?logoColor=white)
 ![AlienVault OTX](https://img.shields.io/badge/AlienVault_OTX-00C7B7?logoColor=white)
+[![Tests](https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab/actions/workflows/tests.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 ---
@@ -74,7 +75,7 @@ d'administrateur. Le suivi reste dans le navigateur.
 
 ### 👉 [Ouvrir CTI Board en ligne](https://anne-laures.github.io/Identity-Threat-Intelligence-Lab/)
 
-🧭 **Première fois ?** Le bouton **Visite guidée**, en haut de l'application, la présente en 8 étapes.
+🧭 **Première fois ?** Le bouton **Visite guidée**, en haut de l'application, la présente en 9 étapes.
 
 Français et anglais. Pour l'ouvrir sur sa machine, sans installation ni serveur :
 
@@ -115,7 +116,7 @@ flowchart LR
 ### 📑 Sommaire
 
 1. [Concepts CTI utilisés](#-1-concepts-cti-utilisés)
-2. [Architecture cible](#️-2-architecture-cible)
+2. [Architecture](#️-2-architecture)
 3. [Structure du repo](#️-3-structure-du-repo)
 4. [Prérequis](#-4-prérequis)
 5. [Mode opératoire](#️-5-mode-opératoire)
@@ -247,7 +248,7 @@ booléen `threat: true/false` (voir le format JSON en section 2).
 
 ---
 
-# 🏗️ 2. Architecture cible
+# 🏗️ 2. Architecture
 
 ```mermaid
 %%{init: {"flowchart":{"wrappingWidth":180,"nodeSpacing":20,"rankSpacing":25}, "themeVariables":{"fontSize":"12px"}}}%%

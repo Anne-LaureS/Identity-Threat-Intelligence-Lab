@@ -447,6 +447,7 @@ view.addEventListener("input", (event) => {
 // Visite guidée : un onglet, un élément entouré et une phrase. Rien n'est modifié.
 const TOUR = [
   ["ensemble", ".tiles", "Les chiffres clés : combien d'alertes, combien à traiter en premier et sur quels comptes."],
+  ["ensemble", ".verdicts", "Le score a-t-il vu juste ? Les avis donnés sur les alertes le mesurent, niveau par niveau."],
   ["ensemble", ".share", "La répartition par priorité : rouge d'abord, puis ambre, puis bleu."],
   ["alertes", "#queue", "La file est classée par score. Un clic sur une alerte ouvre sa fiche."],
   ["alertes", "[data-mode=wazuh]", "Ce bouton montre le classement de Wazuh seul, pour voir ce que le contexte change."],
