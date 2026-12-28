@@ -25,6 +25,22 @@ const closed = (e) => caseOf(e).state === STATES[2];
 let wazuhOnly = false;
 let showClosed = false;
 
+// Retour d'expérience : l'avis de l'analyste corrige le score de la même règle, du même compte et de la même adresse.
+const ADJUST = { "Justifiée": ["Avis précédent : justifiée", 2], "Faux positif": ["Avis précédent : faux positif", -5] };
+const learned = JSON.parse(localStorage.getItem("cti-learned") || "{}");
+const keyOf = (e) => [e.rule.id, e.identity || "", e.indicator?.value || ""].join("|");
+const base = new Map(events.map((e) => [e, e.priority]));
+function rescore() {
+  events.forEach((e) => {
+    const { score, reasons } = base.get(e);
+    const [label, points] = ADJUST[learned[keyOf(e)]] || [];
+    e.priority = label ? { score: Math.max(score + points, 0), reasons: [...reasons, [label, points]] } : { score, reasons };
+  });
+}
+events.forEach((e) => { if (cases[e.event_id]?.verdict) learned[keyOf(e)] ??= cases[e.event_id].verdict; });
+rescore();
+const ranked = () => [...events].sort((a, b) => b.priority.score - a.priority.score);
+
 function record(e, change, entry) {
   const item = { ...caseOf(e), ...change };
   item.log = [...item.log, [new Date().toISOString(), entry]];
@@ -74,7 +90,7 @@ function timeline() {
 // Le même lot d'alertes, classé par Wazuh seul ou avec le contexte.
 function showQueue() {
   const value = (e) => (wazuhOnly ? e.rule.level : e.priority.score);
-  const open = events.filter((e) => showClosed || !closed(e));
+  const open = ranked().filter((e) => showClosed || !closed(e));
   const list = wazuhOnly
     ? [...open].sort((a, b) => b.rule.level - a.rule.level || a.rule.id.localeCompare(b.rule.id))
     : open;
@@ -124,7 +140,7 @@ function report() {
   const followed = events.filter((e) => cases[e.event_id]);
   const count = (key) => events.filter((e) => tone(e.priority.score) === key).length;
   const description = (e) => esc(e.rule.description) + (e.count ? ` <b class="times">× ${e.count}</b>` : "");
-  const rows = events.map((e) => `<tr><td><span class="score ${tone(e.priority.score)}">${e.priority.score}</span></td>
+  const rows = ranked().map((e) => `<tr><td><span class="score ${tone(e.priority.score)}">${e.priority.score}</span></td>
     <td>${description(e)}<small>${t("Règle")} ${esc(e.rule.id)} · ${esc(e.identity || t("compte non consigné"))}</small></td>
     <td>${t(caseOf(e).state)}</td></tr>`).join("");
   const block = (e) => {
@@ -197,7 +213,7 @@ function detail(e) {
     <small>${t("Règle")} ${esc(e.rule.id)} · ${e.count ? "× " + e.count + " · " : ""}${e.first_seen ? esc(e.first_seen) + " → " : ""}${esc(e.timestamp || t("date non consignée"))} · ${esc(e.origin.repo)} : ${esc(t(e.origin.detail))}</small>
     <div class="cols"><div>
     <h3>${t("Pourquoi ce score")} : ${e.priority.score}</h3>
-    ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>+${points}</td></tr>`))}
+    ${table(["Raison", "Points"], e.priority.reasons.map(([label, points]) => `<tr><td>${esc(label)}</td><td>${points > 0 ? "+" : ""}${points}</td></tr>`))}
     ${treatment(e)}
     </div><div>
     <h3>Identité concernée</h3>
@@ -230,7 +246,7 @@ const TABS = {
     ${priorities()}
     ${timeline()}
     <div class="grid">
-      <section class="panel"><h2>À traiter</h2>${events.some((e) => tone(e.priority.score) !== "low" && !closed(e)) ? "" : `<small>${t("Aucune alerte de niveau important à traiter.")}</small>`}<ol class="queue">${events.filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
+      <section class="panel"><h2>À traiter</h2>${events.some((e) => tone(e.priority.score) !== "low" && !closed(e)) ? "" : `<small>${t("Aucune alerte de niveau important à traiter.")}</small>`}<ol class="queue">${ranked().filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
       <section class="panel"><h2>Où en sont les attaques</h2>
         ${KILL_CHAIN.map((stage) => {
           const n = events.filter((e) => e.kill_chain === stage).length;
@@ -271,7 +287,8 @@ const TABS = {
   methode: ["Méthode", () => `
     <section class="panel"><h2>Le score de priorité</h2>
       ${table(["Élément", "Points"], [["Niveau de la règle Wazuh (gravité, de 0 à 15)", "repris tel quel"], ["Compte à privilèges", "+3"],
-        ["Risque MEDIUM, HIGH ou CRITICAL dans Governance", "+3, +5 ou +8"], ["Crédibilité AbuseIPDB 1, 2 ou 3", "+6, +5 ou +3"]]
+        ["Risque MEDIUM, HIGH ou CRITICAL dans Governance", "+3, +5 ou +8"], ["Crédibilité AbuseIPDB 1, 2 ou 3", "+6, +5 ou +3"],
+        ["Avis précédent : justifiée ou faux positif", "+2 ou -5"]]
         .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`))}
       <small>Rouge à partir de 15, ambre à partir de 12. Ces barèmes sont des choix de ce lab.</small></section>
     <section class="panel"><h2>Que faire (Courses of Action)</h2>
@@ -377,6 +394,10 @@ view.addEventListener("click", (event) => {
     // Un second clic sur le même avis le retire.
     const verdict = caseOf(current).verdict === dataset.verdict ? "" : dataset.verdict;
     record(current, { verdict }, `Avis après traitement | ${verdict || "-"}`);
+    if (verdict) learned[keyOf(current)] = verdict;
+    else delete learned[keyOf(current)];
+    localStorage.setItem("cti-learned", JSON.stringify(learned));
+    rescore();
     showQueue();
     return select(wanted);
   }
@@ -404,5 +425,49 @@ view.addEventListener("change", (event) => {
 view.addEventListener("input", (event) => {
   if (event.target.dataset.filter) showPeople();
 });
+// Visite guidée : un onglet, un élément entouré et une phrase. Rien n'est modifié.
+const TOUR = [
+  ["ensemble", ".tiles", "Les chiffres clés : combien d'alertes, combien à traiter en premier et sur quels comptes."],
+  ["ensemble", ".share", "La répartition par priorité : rouge d'abord, puis ambre, puis bleu."],
+  ["alertes", "#queue", "La file est classée par score. Un clic sur une alerte ouvre sa fiche."],
+  ["alertes", "[data-mode=wazuh]", "Ce bouton montre le classement de Wazuh seul, pour voir ce que le contexte change."],
+  ["alertes", "#detail table", "Chaque point du score est expliqué."],
+  ["alertes", "#detail .choice", "On suit le traitement ici : statut, mesures, commandes à lancer soi-même puis avis."],
+  ["identites", ".filters", "Les personnes et les comptes techniques, avec un filtre sur chaque colonne."],
+  ["methode", ".panel", "La méthode : le calcul du score et les repères de la Threat Intelligence."],
+];
+const tour = document.createElement("div");
+tour.className = "tour";
+tour.hidden = true;
+tour.setAttribute("role", "dialog");
+document.body.appendChild(tour);
+let step = 0;
+function endTour() {
+  tour.hidden = true;
+  document.querySelector(".spot")?.classList.remove("spot");
+}
+function showStep() {
+  const [tab, selector, text] = TOUR[step];
+  if (location.hash !== `#/${tab}`) {
+    history.replaceState(null, "", `${location.pathname}${location.search}#/${tab}`);
+    route();
+  }
+  document.querySelector(".spot")?.classList.remove("spot");
+  const target = view.querySelector(selector);
+  target?.classList.add("spot");
+  target?.scrollIntoView({ block: "center" });
+  tour.innerHTML = `<p>${t(text)}</p><div><small>${step + 1} / ${TOUR.length}</small>
+    <button class="btn" type="button" data-tour="end">${t("Quitter")}</button>
+    <button class="btn glow" type="button" data-tour="next">${t(step + 1 < TOUR.length ? "Suivant" : "Terminer")}</button></div>`;
+  tour.hidden = false;
+}
+tour.addEventListener("click", (event) => {
+  const action = event.target.dataset.tour;
+  if (action === "next" && step + 1 < TOUR.length) { step += 1; showStep(); }
+  else if (action) endTour();
+});
+document.getElementById("tour").addEventListener("click", () => { step = 0; showStep(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") endTour(); });
+
 window.addEventListener("hashchange", route);
 route();

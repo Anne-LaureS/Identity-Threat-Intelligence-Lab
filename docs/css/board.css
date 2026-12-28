@@ -69,6 +69,11 @@ table { width:100%; border-collapse:collapse; } th, td { padding:6px 8px 6px 0; 
 th { color:var(--muted); font-weight:600; font-size:12px; }
 .filters input, .filters select { width:100%; min-width:90px; padding:6px 10px; border-radius:8px; border:1px solid var(--line);
                                    background:var(--bg); color:var(--text); font:inherit; font-weight:400; }
+.spot { outline:3px solid var(--accent); outline-offset:4px; border-radius:10px; }
+.tour { position:fixed; z-index:2; right:20px; bottom:20px; width:min(380px, calc(100% - 40px)); padding:16px 18px;
+        background:var(--card); border:1px solid var(--accent); border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+.tour p { margin:0 0 12px; } .tour div { display:flex; gap:10px; align-items:center; justify-content:flex-end; }
+.tour small { margin-right:auto; }
 .found { display:flex; align-items:center; gap:12px; margin:0 0 12px; }
 .diamond { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .diamond div { border:1px solid var(--line); border-radius:10px; padding:10px; }

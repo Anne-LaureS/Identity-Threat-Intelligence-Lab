@@ -52,7 +52,7 @@ de l'onglet Alertes montre la différence.
 1. La passer de « À traiter » à « En cours » puis « Traitée ».
 2. Cocher les mesures réalisées. Pour plusieurs règles, la commande est préparée : on la copie, on la
    relit et on la lance soi-même.
-3. Ajouter un commentaire, donner son avis puis exporter le compte rendu en PDF.
+3. Ajouter un commentaire, donner son avis (il corrige le score) puis exporter le compte rendu en PDF.
 
 Le board **n'exécute rien** : il est public et sans serveur, il ne doit détenir aucun identifiant
 d'administrateur. Le suivi reste dans le navigateur.
@@ -70,7 +70,7 @@ d'administrateur. Le suivi reste dans le navigateur.
 
 ### 👉 [Ouvrir CTI Board en ligne](https://anne-laures.github.io/Identity-Threat-Intelligence-Lab/)
 
-Français et anglais. Pour l'ouvrir sur sa machine, sans installation ni serveur :
+Français et anglais, avec une **visite guidée** (bouton en haut de l'application). Pour l'ouvrir sur sa machine, sans installation ni serveur :
 
 ```bash
 git clone https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab.git
@@ -93,12 +93,15 @@ flowchart LR
   CTI["🔭 Identity-Threat-<br/>Intelligence-Lab<br/>enrichissement"]:::aud
   GOV["⚖️ IAM-Governance-<br/>Roadmap<br/>scoring IAM"]:::gov
   V["✅ Risque priorisé<br/>par identité"]:::value
+  REC["♻️ IAM-Access-<br/>Recertification<br/>comptes techniques"]:::rec
   R --> DET --> CTI --> GOV --> V
+  REC --> CTI
   classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
   classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
   classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
   classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
   classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
+  classDef rec fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1f2328
 ```
 
 ---
@@ -131,16 +134,16 @@ flowchart TB
   end
   subgraph bas[" "]
     direction LR
-    A["4. Analyse<br/>notation, score"] --> D["5. Diffusion<br/>CTI Board, STIX"] -.-> R["6. Retour<br/>avis recueilli"]:::todo
+    A["4. Analyse<br/>notation, score"] --> D["5. Diffusion<br/>CTI Board, STIX"] --> R["6. Retour<br/>avis dans le score"]
   end
   haut --> bas
   style haut fill:none,stroke:none
   style bas fill:none,stroke:none
-  classDef todo fill:#ffffff,stroke:#6b7280,stroke-dasharray:4 3,color:#1f2328
 ```
 
-Le **retour** commence : chaque alerte peut être notée « justifiée » ou « faux positif » dans CTI Board.
-Ces avis restent dans le navigateur et ne corrigent pas encore le score, d'où les pointillés.
+Le **retour** : chaque alerte peut être notée « justifiée » (+2) ou « faux positif » (-5) dans CTI Board.
+L'avis est retenu pour la même règle, le même compte et la même adresse : si l'alerte revient, son score en
+tient compte. Il reste dans le navigateur.
 
 ### 🔹 Diamond Model (relier un évènement)
 
@@ -253,7 +256,7 @@ flowchart TB
   end
   subgraph exploitation[" "]
     direction LR
-    I["🪪 Contexte identité<br/>rôles, privilèges"]:::okta
+    I["🪪 Contexte identité<br/>comptes, privilèges"]:::okta
     J["📄 JSON enrichi, STIX<br/>et CTI Board"]:::value
     G["⚖️ IAM-Governance-Roadmap<br/>scoring existant"]:::gov
     I --> J --> G
@@ -554,12 +557,12 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Reste à faire | Aujourd'hui |
 |---|---|
 | Traiter de vraies alertes Okta | Essayé en local sur de vraies alertes de DC1 (avec leur compte), WAF et Suricata. Les vraies alertes restent sur la machine, elles ne sont pas publiées |
-| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles et pas encore corrigés par les avis |
+| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Essayer toutes les commandes proposées | Sur DC1 : session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Restent `logoff`, Okta et `iptables` |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
 | Renvoyer le résultat vers IAM-Governance-Roadmap | Le JSON est produit, Governance ne le lit pas encore |
-| Ajouter une visite guidée et une vidéo de démonstration | À venir quand l'application sera plus aboutie |
+| Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 
 ---
 
