@@ -119,7 +119,6 @@ flowchart LR
 3. [Structure du repo](#️-3-structure-du-repo)
 4. [Prérequis](#-4-prérequis)
 5. [Mode opératoire](#️-5-mode-opératoire)
-6. [État d'avancement](#-6-état-davancement)
 
 ---
 
@@ -548,16 +547,6 @@ python3 src/pipeline.py /tmp/alerte-reelle.jsonl --identities ~/identites-lab.js
 ```
 
 ⚠️ Une IP de lab privée n'est pas envoyée à AbuseIPDB : `non_interroge` est alors le résultat normal.
-
----
-
-# 🚧 6. État d'avancement
-
-Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui reste à faire.
-
-| Reste à faire | Aujourd'hui |
-|---|---|
-| Changer réellement un mot de passe depuis la commande proposée | Simulé avec `-WhatIf` sur DC1 |
 
 ---
 
