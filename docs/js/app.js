@@ -76,10 +76,10 @@ function timeline() {
   const series = Array.from({ length: span + 1 }, (_, i) => [new Date((first + i) * 36e5).toISOString().slice(0, 13), 0]);
   keys.forEach((h) => { series[at(h) - first][1] = hours[h]; });
   const max = Math.max(...Object.values(hours));
-  const x = (i) => 10 + (i / span) * 980, y = (n) => 150 - (n / max) * 130;
+  const x = (i) => 10 + (i / span) * 980, y = (n) => 150 - (Math.log1p(n) / Math.log1p(max)) * 130; // logarithmique : un pic n'écrase pas le reste
   const line = series.map(([, n], i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
   const label = (h) => `${h.slice(8, 10)}/${h.slice(5, 7)} ${h.slice(11)} h`;
-  return `<section class="panel"><h2>${t("Alertes dans le temps")}</h2><small>${t("Par heure (UTC)")} · max ${max}</small>
+  return `<section class="panel"><h2>${t("Alertes dans le temps")}</h2><small>${t("Par heure (UTC), échelle logarithmique")} · max ${max}</small>
     <svg class="curve" viewBox="0 0 1000 175" role="img" aria-label="${t("Alertes dans le temps")}">
       <path d="M10 150 H990" class="axis"/><polygon points="10,150 ${line} 990,150" class="area"/><polyline points="${line}"/>
       ${series.map(([h, n], i) => (n ? `<circle cx="${x(i)}" cy="${y(n)}" r="4"><title>${label(h)} : ${n}</title></circle>` : "")).join("")}

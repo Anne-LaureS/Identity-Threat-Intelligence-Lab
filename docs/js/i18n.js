@@ -149,7 +149,7 @@ const EN = {
   "12 à 14": "12 to 14",
   "moins de 12": "below 12",
   "Alertes dans le temps": "Alerts over time",
-  "Par heure (UTC)": "Per hour (UTC)",
+  "Par heure (UTC), échelle logarithmique": "Per hour (UTC), logarithmic scale",
   "Aucune alerte de niveau important à traiter.": "No important alert to handle.",
   "Alerte": "Alert",
   "Aucune alerte n'a encore été traitée.": "No alert has been handled yet.",
