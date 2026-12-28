@@ -234,6 +234,7 @@ booléen `threat: true/false` (voir le format JSON en section 2).
 - **Le stade de la Kill Chain et les réponses sont choisis à la main**, règle par règle : une règle
   non prévue n'en a pas.
 - **Risque de biais de confirmation** : la même personne a écrit les détections et le score.
+- **Les barèmes du score et les seuils sont des choix de ce lab**, confrontés à peu d'alertes réelles.
 - **Les commandes proposées ont été essayées une fois** sur le lab, pas dans toutes les situations.
 
 ### 🔹 Références
@@ -556,9 +557,7 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 
 | Reste à faire | Aujourd'hui |
 |---|---|
-| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
 | Changer réellement un mot de passe depuis la commande proposée | Simulé avec `-WhatIf` sur DC1 |
-| Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 
 ---
 
