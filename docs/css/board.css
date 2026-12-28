@@ -14,6 +14,7 @@ small { display:block; color:var(--muted); }
 .bar nav { display:flex; flex-wrap:wrap; gap:4px; flex:1; justify-content:center; }
 .bar nav a { padding:6px 14px; border-radius:999px; color:var(--muted); text-decoration:none; }
 .bar nav a:hover { color:var(--text); } .bar nav a[aria-current="page"] { background:var(--accent); color:#04130c; font-weight:600; }
+.bar .ext { color:var(--muted); text-decoration:none; font-size:13px; white-space:nowrap; margin-right:8px; } .bar .ext:hover { color:var(--accent); }
 .tlp { border:1px solid var(--line); border-radius:6px; padding:2px 8px; font-size:12px; color:var(--muted); }
 
 .btn { display:inline-block; padding:9px 18px; border:1px solid var(--line); border-radius:999px; color:var(--text); text-decoration:none; font-weight:600; }
