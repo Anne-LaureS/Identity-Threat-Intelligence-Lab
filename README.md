@@ -338,6 +338,7 @@ Identity-Threat-Intelligence-Lab/
 │   ├── build_board.py # données de CTI Board
 │   ├── commands.py   # commandes proposées à l'analyste
 │   ├── okta_live.py  # utilisateurs et rôles lus dans Okta
+│   ├── actualiser.sh # alertes de Wazuh -> données locales du board
 │   └── export_stix.py # export STIX 2.1
 ├── data/             # alertes retranscrites, identités de Governance et comptes techniques
 ├── docs/             # CTI Board (ouvrir docs/index.html)
@@ -515,50 +516,34 @@ note `1` sans aucune clé, ajouter `--simulate-otx examples/otx-simule.json` à 
 Il faut le cluster de
 [Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) démarré.
 
-1. Récupérer les alertes du lab sur chaque manager. Wazuh les range par jour : la commande lit aussi les
-   jours précédents, compressés ou non.
+**Voir ses alertes dans CTI Board**, depuis la racine du dépôt :
 
-   ```bash
-   for p in master worker; do
-     kubectl exec -n wazuh wazuh-manager-$p-0 -c wazuh-manager -- sh -c \
-       'cd /var/ossec/logs/alerts; find . -mindepth 2 -name "*.json" -exec cat {} +; find . -name "*.json.gz" -exec zcat {} +' |
-       grep -E '"id":"(100201|100211|100212|100303|100304|100312|100313|100401|100502)"'
-   done > /tmp/alerte-reelle.jsonl
-   ```
+```bash
+bash src/actualiser.sh       # une fois
+bash src/actualiser.sh 5     # toutes les 5 minutes, jusqu'à Ctrl+C
+```
 
-2. Décrire les comptes du lab dans un fichier **hors du dépôt**, sur le modèle de
-   [`examples/identites.json`](examples/identites.json) :
+Le script récupère les alertes sur les deux managers, y compris les jours précédents, reconstruit le board
+puis supprime son fichier temporaire. Ouvrir `docs/index.html` sur sa machine : le pied de page indique
+« Données locales » et la page se recharge quand on revient sur son onglet. Ces alertes sont écrites dans
+`docs/data/local.js`, ignoré par Git : elles ne sont jamais publiées. Supprimer ce fichier pour revenir
+aux données du lab.
 
-   ```bash
-   cp examples/identites.json ~/identites-lab.json
-   nano ~/identites-lab.json
-   ```
+**Rôles Okta (facultatif)** : définir le domaine et le jeton avant de lancer le script. Les rôles hérités
+d'un groupe ne sont pas lus.
 
-3. Lancer le pipeline. Le résultat reste dans `out/`, ignoré par Git et marqué `AMBER` :
+```bash
+read -rp "Domaine Okta : " OKTA_DOMAIN && export OKTA_DOMAIN
+read -rsp "Jeton API Okta : " OKTA_API_TOKEN && export OKTA_API_TOKEN
+```
 
-   ```bash
-   python3 src/pipeline.py /tmp/alerte-reelle.jsonl \
-     --identities ~/identites-lab.json --out out/enrichi.json
-   ```
+**Le pipeline seul**, pour obtenir le JSON enrichi : décrire les comptes du lab dans un fichier **hors du
+dépôt**, sur le modèle de [`examples/identites.json`](examples/identites.json), enregistrer les alertes
+dans un fichier puis lancer la commande. Le résultat reste dans `out/`, ignoré par Git et marqué `AMBER`.
 
-4. Les voir dans CTI Board, depuis la racine du dépôt :
-
-   ```bash
-   python3 src/build_board.py --alerts /tmp/alerte-reelle.jsonl
-   ```
-
-   Ouvrir ensuite `docs/index.html` sur sa machine : le pied de page indique « Données locales ». Ces
-   alertes sont écrites dans `docs/data/local.js`, ignoré par Git : elles ne sont jamais publiées.
-   Supprimer ce fichier pour revenir aux données du lab.
-
-5. Facultatif : lire les utilisateurs et les rôles d'administration directement dans Okta. Le jeton reste
-   dans le terminal et le résultat dans `local.js`. Les rôles hérités d'un groupe ne sont pas lus.
-
-   ```bash
-   read -rp "Domaine Okta : " OKTA_DOMAIN && export OKTA_DOMAIN
-   read -rsp "Jeton API Okta : " OKTA_API_TOKEN && export OKTA_API_TOKEN
-   python3 src/build_board.py --alerts /tmp/alerte-reelle.jsonl --okta
-   ```
+```bash
+python3 src/pipeline.py /tmp/alerte-reelle.jsonl --identities ~/identites-lab.json --out out/enrichi.json
+```
 
 ⚠️ Une IP de lab privée n'est pas envoyée à AbuseIPDB : `non_interroge` est alors le résultat normal.
 

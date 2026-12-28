@@ -469,5 +469,10 @@ tour.addEventListener("click", (event) => {
 document.getElementById("tour").addEventListener("click", () => { step = 0; showStep(); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") endTour(); });
 
+// En local, les données sont refaites par src/actualiser.sh : la page les relit au retour sur l'onglet.
+const opened = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (window.CTI_LOCAL && !document.hidden && Date.now() - opened > 60000 && document.activeElement?.tagName !== "TEXTAREA") location.reload();
+});
 window.addEventListener("hashchange", route);
 route();
