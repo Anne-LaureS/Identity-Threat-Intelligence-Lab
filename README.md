@@ -57,6 +57,8 @@ de l'onglet Alertes montre la différence.
 Le board **n'exécute rien** : il est public et sans serveur, il ne doit détenir aucun identifiant
 d'administrateur. Le suivi reste dans le navigateur.
 
+![CTI Board, vue d'ensemble : chiffres clés, répartition par priorité et stades des attaques](assets/cti-board-ensemble.png)
+
 ![CTI Board, onglet Alertes : file classée et fiche détaillée](assets/cti-board-alertes.png)
 
 | Écran | Ce qu'on y trouve |
