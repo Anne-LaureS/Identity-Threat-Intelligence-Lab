@@ -2,6 +2,7 @@
 
   python3 src/build_board.py                               # données publiées du lab
   python3 src/build_board.py --alerts /tmp/alertes.jsonl   # vraies alertes, gardées en local
+  python3 src/build_board.py --alerts /tmp/alertes.jsonl --okta   # et rôles lus dans Okta en direct
 """
 import argparse
 import csv
@@ -10,6 +11,7 @@ import re
 from pathlib import Path
 
 from commands import commands
+from okta_live import from_environment, merge
 from pipeline import process
 from priority import priority
 
@@ -123,8 +125,9 @@ def group(events):
     return result
 
 
-def build(alerts=PUBLISHED, tlp="CLEAR"):
+def build(alerts=PUBLISHED, tlp="CLEAR", okta=None):
     directory = governance_directory(ROOT / "data" / "governance-identity-risk.json")
+    merge(directory, okta or {})
     events = []
     with open(alerts, encoding="utf-8") as f:
         for line in filter(str.strip, f):
@@ -137,17 +140,19 @@ def build(alerts=PUBLISHED, tlp="CLEAR"):
     return sorted(group(events), key=lambda e: e["priority"]["score"], reverse=True)
 
 
-def identities(events):
+def identities(events, okta=None):
     """Personnes de Governance puis comptes techniques, avec le nombre d'alertes qui les visent."""
     path = ROOT / "data" / "governance-identity-risk.json"
     count = {}
     for event in events:
         login = (event["identity"] or "").lower()
         count[login] = count.get(login, 0) + event.get("count", 1)
-    directory = governance_directory(path)
+    directory = merge(governance_directory(path), okta or {})
     logins = [p["identityId"] for p in json.loads(path.read_text(encoding="utf-8"))["identities"]]
     people = {login.lower() for login in logins}
     logins += [a["login"] for key, a in technical_accounts().items() if key not in people]
+    known = {login.lower() for login in logins}
+    logins += [a["login"] for key, a in (okta or {}).items() if key not in known]
     return [{**directory[login.lower()], "login": login, "alerts": count.get(login.lower(), 0)}
             for login in logins]
 
@@ -161,16 +166,20 @@ def for_governance(events):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--alerts", help="alertes Wazuh réelles, une par ligne")
+    parser.add_argument("--okta", action="store_true", help="lire les utilisateurs et les rôles dans Okta (avec --alerts)")
     args = parser.parse_args()
+    if args.okta and not args.alerts:
+        raise SystemExit("--okta lit de vraies personnes : à utiliser avec --alerts, en local.")
+    okta = from_environment() if args.okta else None
     # Les données réelles vont dans un fichier ignoré par Git, marqué AMBER : jamais publiées.
     if args.alerts:
-        out, events = ROOT / "docs" / "data" / "local.js", build(args.alerts, "AMBER")
+        out, events = ROOT / "docs" / "data" / "local.js", build(args.alerts, "AMBER", okta)
     else:
         out, events = ROOT / "docs" / "data" / "cti-board.js", build()
     if not events:
         raise SystemExit("Aucune alerte dans ce fichier : rien n'a été modifié.")
     from export_stix import bundle  # importé ici : export_stix importe déjà ce module
-    content = {"CTI_EVENTS": events, "CTI_IDENTITIES": identities(events),
+    content = {"CTI_EVENTS": events, "CTI_IDENTITIES": identities(events, okta),
                "CTI_STIX": bundle(events, "AMBER" if args.alerts else "CLEAR")}
     if args.alerts:
         content["CTI_LOCAL"] = True

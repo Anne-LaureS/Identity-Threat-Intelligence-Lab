@@ -548,6 +548,15 @@ Il faut le cluster de
    alertes sont écrites dans `docs/data/local.js`, ignoré par Git : elles ne sont jamais publiées.
    Supprimer ce fichier pour revenir aux données du lab.
 
+5. Facultatif : lire les utilisateurs et les rôles d'administration directement dans Okta. Le jeton reste
+   dans le terminal et le résultat dans `local.js`. Les rôles hérités d'un groupe ne sont pas lus.
+
+   ```bash
+   read -rp "Domaine Okta : " OKTA_DOMAIN && export OKTA_DOMAIN
+   read -rsp "Jeton API Okta : " OKTA_API_TOKEN && export OKTA_API_TOKEN
+   python3 src/build_board.py --alerts /tmp/alerte-reelle.jsonl --okta
+   ```
+
 ⚠️ Une IP de lab privée n'est pas envoyée à AbuseIPDB : `non_interroge` est alors le résultat normal.
 
 ---
@@ -562,7 +571,6 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Changer réellement un mot de passe depuis la commande proposée | Simulé avec `-WhatIf` sur DC1 |
-| Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
 | Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 
 ---
