@@ -67,8 +67,9 @@ main { width:100%; max-width:1600px; margin:0 auto; padding:24px; flex:1; }
 .scroll { overflow-x:auto; }
 table { width:100%; border-collapse:collapse; } th, td { padding:6px 8px 6px 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
 th { color:var(--muted); font-weight:600; font-size:12px; }
-input[type="search"] { width:min(420px, 100%); margin:0 16px 12px 0; padding:8px 14px; border-radius:999px; border:1px solid var(--line);
-                       background:var(--bg); color:var(--text); font:inherit; }
+.filters input, .filters select { width:100%; min-width:90px; padding:6px 10px; border-radius:8px; border:1px solid var(--line);
+                                   background:var(--bg); color:var(--text); font:inherit; font-weight:400; }
+.found { display:flex; align-items:center; gap:12px; margin:0 0 12px; }
 .diamond { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .diamond div { border:1px solid var(--line); border-radius:10px; padding:10px; }
 .steps { display:flex; flex-wrap:wrap; gap:6px; }

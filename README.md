@@ -24,7 +24,6 @@ Ce lab prolonge trois projets déjà en place :
   (SIEM Wazuh, réseau pfSense/Suricata, WAF, Zero Trust Okta) : la source des alertes.
 - [**IAM-Governance-Roadmap**](https://github.com/Anne-LaureS/IAM-Governance-Roadmap) : le scoring du
   risque IAM : la source des identités et, à terme, le consommateur du renseignement produit ici.
-
 - [**IAM-Access-Recertification**](https://github.com/Anne-LaureS/IAM-Access-Recertification) : le registre
   des comptes techniques : leur propriétaire, leurs droits et le résultat de leur revue.
 
@@ -65,7 +64,7 @@ d'administrateur. Le suivi reste dans le navigateur.
 | Accueil | Le problème, la méthode et les limites |
 | Vue d'ensemble | Chiffres clés, répartition par priorité, courbe par heure (si les alertes sont datées), alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
 | Alertes | File classée ou vue Wazuh seul, fiche (score, traitement, commandes, identité, Diamond Model, MITRE ATT&CK), export STIX et compte rendu PDF. Les répétitions d'une même alerte tiennent sur une ligne |
-| Identités | Les 92 identités d'IAM-Governance-Roadmap et les comptes techniques, avec recherche et filtre |
+| Identités | Les 92 identités d'IAM-Governance-Roadmap et les comptes techniques, avec un filtre sur chaque colonne |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |
 | Méthode | Calcul du score, réponses possibles, notation Admiralty, Pyramid of Pain, TLP |
 
@@ -226,7 +225,7 @@ booléen `threat: true/false` (voir le format JSON en section 2).
 - **Le stade de la Kill Chain et les réponses sont choisis à la main**, règle par règle : une règle
   non prévue n'en a pas.
 - **Risque de biais de confirmation** : la même personne a écrit les détections et le score.
-- **Les commandes proposées ne sont pas testées** sur le lab.
+- **Toutes les commandes proposées ne sont pas testées** sur le lab (voir section 6).
 
 ### 🔹 Références
 
@@ -554,8 +553,8 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 
 | Reste à faire | Aujourd'hui |
 |---|---|
-| Publier des alertes venues du SIEM avec leur compte | Essayé en local sur de vraies alertes WAF et Suricata, sans compte. Restent celles de DC1 et d'Okta |
-| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à des alertes réelles avec un compte ni corrigés par les avis |
+| Traiter de vraies alertes Okta | Essayé en local sur de vraies alertes de DC1 (avec leur compte), WAF et Suricata. Les vraies alertes restent sur la machine, elles ne sont pas publiées |
+| Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles et pas encore corrigés par les avis |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Essayer toutes les commandes proposées | Sur DC1 : session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Restent `logoff`, Okta et `iptables` |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |

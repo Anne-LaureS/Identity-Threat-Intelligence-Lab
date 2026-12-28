@@ -2,7 +2,7 @@ const events = window.CTI_EVENTS || [];
 const people = window.CTI_IDENTITIES || [];
 const view = document.getElementById("view");
 if (window.CTI_LOCAL) {
-  document.querySelector("footer").innerHTML = "<b>Données locales</b> : alertes exportées de Wazuh · Identités : <b>IAM-Governance-Roadmap</b> · TLP:AMBER";
+  document.querySelector("footer").innerHTML = "<b>Données locales</b> : alertes exportées de Wazuh · Identités : <b>IAM-Governance-Roadmap</b> et <b>IAM-Access-Recertification</b> · TLP:AMBER";
 }
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tone = (score) => (score >= 15 ? "high" : score >= 12 ? "mid" : "low");
@@ -250,9 +250,8 @@ const TABS = {
     </div>`],
   identites: ["Identités", () => `
     <section class="panel"><h2>Personnes et comptes techniques</h2>
-      <input id="search" type="search" placeholder="Chercher un nom, un compte ou un département" aria-label="Chercher">
-      <label><input id="privileged" type="checkbox"> Comptes à privilèges seulement</label>
-      <div id="people"></div></section>`],
+      <p class="found"><span id="found" role="status"></span> <button class="btn" id="clear" type="button">Effacer les filtres</button></p>
+      ${peopleTable()}</section>`],
   indicateurs: ["Indicateurs", () => {
     const by = (keys) => events.reduce((map, e) => (keys(e).forEach((k) => (map[k] ||= []).push(e)), map), {});
     const ips = by((e) => (e.indicator ? [e.indicator.value] : []));
@@ -292,17 +291,37 @@ function select(index) {
   translate(document.getElementById("detail"));
 }
 
+// Un filtre sous chaque titre de colonne. Seules les lignes sont redessinées : la saisie garde le curseur.
+const distinct = (key) => [...new Set(people.map((p) => p[key] || "-"))].sort();
+function peopleTable() {
+  const select = (key, label, options) => `<select data-filter="${key}" aria-label="${t(label)}"><option value="">Tout</option>${options
+    .map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join("")}</select>`;
+  const columns = [
+    ["Compte", `<input type="search" data-filter="account" placeholder="Nom ou compte" aria-label="${t("Compte")}">`],
+    ["Département", select("department", "Département", distinct("department").map((d) => [d, d]))],
+    ["Privilèges", select("privileged", "Privilèges", [["oui", "oui"], ["non", "non"]])],
+    ["Risque", select("level", "Risque", distinct("level").map((l) => [l, l === "-" ? "non évalué" : l]))],
+    ["Alertes", select("alerts", "Alertes", [["avec", "Avec alertes"], ["sans", "Sans alerte"]])],
+  ];
+  return `<div class="scroll"><table><thead><tr>${columns.map(([label]) => `<th>${label}</th>`).join("")}</tr>
+    <tr class="filters">${columns.map(([, control]) => `<th>${control}</th>`).join("")}</tr></thead><tbody id="people"></tbody></table></div>`;
+}
+
 function showPeople() {
-  const text = document.getElementById("search").value.toLowerCase();
-  const only = document.getElementById("privileged").checked;
-  const rows = people
-    .filter((p) => (!only || p.privileged) && `${p.login} ${p.name} ${p.department}`.toLowerCase().includes(text))
+  const wantedValue = (key) => view.querySelector(`[data-filter="${key}"]`).value;
+  const text = wantedValue("account").toLowerCase();
+  const [department, privileged, level, alerts] = ["department", "privileged", "level", "alerts"].map(wantedValue);
+  const found = people.filter((p) => `${p.login} ${p.name}`.toLowerCase().includes(text)
+    && (!department || (p.department || "-") === department)
+    && (!privileged || (privileged === "oui") === Boolean(p.privileged))
+    && (!level || (p.level || "-") === level)
+    && (!alerts || (alerts === "avec") === Boolean(p.alerts)));
+  document.getElementById("found").textContent = `${found.length} / ${people.length} ${t("identités affichées")}`;
+  const rows = found
     .sort((a, b) => b.alerts - a.alerts || b.governance_score - a.governance_score)
     .map((p) => `<tr><td><b>${esc(p.login)}</b><small>${esc(p.name)}</small></td><td>${esc(p.department)}</td>
       <td>${p.privileged ? "oui" : ""}</td><td>${p.level ? `${esc(p.level)} (${p.governance_score})` : "-"}</td><td>${p.alerts || ""}</td></tr>`);
-  document.getElementById("people").innerHTML = rows.length
-    ? table(["Compte", "Département", "Privilèges", "Risque", "Alertes"], rows)
-    : "<p>Aucune identité ne correspond.</p>";
+  document.getElementById("people").innerHTML = rows.join("") || `<tr><td colspan="5">Aucune identité ne correspond.</td></tr>`;
   translate(document.getElementById("people"));
 }
 
@@ -332,6 +351,10 @@ view.addEventListener("click", (event) => {
   const current = events[wanted];
   if (id === "stix") return download("cti-board-stix.json", window.CTI_STIX);
   if (id === "report") return printReport();
+  if (id === "clear") {
+    view.querySelectorAll("[data-filter]").forEach((control) => { control.value = ""; });
+    return showPeople();
+  }
   if (id === "save") {
     // Statut, avis et mesures sont déjà gardés à chaque clic ; le bouton ajoute le commentaire et le confirme.
     const comment = document.getElementById("comment").value;
@@ -379,7 +402,7 @@ view.addEventListener("change", (event) => {
   }
 });
 view.addEventListener("input", (event) => {
-  if (event.target.id === "search" || event.target.id === "privileged") showPeople();
+  if (event.target.dataset.filter) showPeople();
 });
 window.addEventListener("hashchange", route);
 route();
