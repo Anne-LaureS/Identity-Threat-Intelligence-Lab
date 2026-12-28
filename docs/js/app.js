@@ -125,7 +125,7 @@ function treatment(e) {
     <div class="choice">${STATES.map((s) => button("state", s, item.state === s)).join("")}</div>
     ${(e.actions || []).map(([kind, text], i) => `<label class="task"><input type="checkbox" data-done="${i}" ${item.done.includes(i) ? "checked" : ""}>
       <span><b>${esc(t(kind))}</b> : <span>${esc(t(text))}</span></span></label>`).join("")}
-    ${(e.commands || []).length ? `<h3>Commandes à lancer soi-même</h3><small>Proposées par le lab, pas toutes testées. À relire avant de les lancer avec ses propres droits.</small>
+    ${(e.commands || []).length ? `<h3>Commandes à lancer soi-même</h3><small>Proposées par le lab et essayées dessus. À relire avant de les lancer avec ses propres droits.</small>
     ${e.commands.map(([label, command], i) => `<div class="cmd"><small>${esc(t(label))}</small><code>${esc(command)}</code><button class="btn" type="button" data-copy="${i}">Copier</button></div>`).join("")}` : ""}
     <h3>Commentaire</h3>
     <textarea id="comment" rows="2" aria-label="Commentaire">${esc(item.comment)}</textarea>

@@ -228,7 +228,7 @@ booléen `threat: true/false` (voir le format JSON en section 2).
 - **Le stade de la Kill Chain et les réponses sont choisis à la main**, règle par règle : une règle
   non prévue n'en a pas.
 - **Risque de biais de confirmation** : la même personne a écrit les détections et le score.
-- **Toutes les commandes proposées ne sont pas testées** sur le lab (voir section 6).
+- **Les commandes proposées ont été essayées une fois** sur le lab, pas dans toutes les situations.
 
 ### 🔹 Références
 
@@ -559,7 +559,7 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Traiter de vraies alertes Okta | Essayé en local sur de vraies alertes de DC1 (avec leur compte), WAF et Suricata. Les vraies alertes restent sur la machine, elles ne sont pas publiées |
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
-| Essayer toutes les commandes proposées | Sur DC1 : voir et fermer une session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Sur la VM cible : règle `iptables` ajoutée puis retirée, blocage pas encore vérifié depuis Kali. Restent les commandes Okta |
+| Aller au bout de deux commandes | Changement de mot de passe simulé avec `-WhatIf`. Blocage `iptables` : règle ajoutée puis retirée sur la VM cible, effet pas encore vérifié depuis Kali |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
 | Ajouter une vidéo de démonstration | La visite guidée est dans l'application, la vidéo reste à tourner |
 

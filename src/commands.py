@@ -18,7 +18,7 @@ COMMANDS = {
                ("Retrouver qui a fait l'ajout",
                 "Get-WinEvent -ComputerName DC1 -FilterHashtable @{{LogName='Security';Id=4728,4732,4756}} -MaxEvents 20 | Format-List TimeCreated, Message")],
     "100312": [("Révoquer les sessions et les jetons Okta",
-                'curl -X DELETE "https://$OKTA_DOMAIN/api/v1/users/<identifiant>/sessions?oauthTokens=true" ' + OKTA)],
+                'curl -X DELETE "https://$OKTA_DOMAIN/api/v1/users/<identifiant-00u>/sessions?oauthTokens=true" ' + OKTA)],
     "100313": [("Lister les suppressions dans le journal Okta",
                 'curl -G "https://$OKTA_DOMAIN/api/v1/logs" --data-urlencode '
                 "'filter=eventType eq \"user.lifecycle.delete.initiated\"' " + OKTA)],
