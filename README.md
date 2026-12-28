@@ -557,7 +557,6 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 
 | Reste à faire | Aujourd'hui |
 |---|---|
-| Traiter de vraies alertes Okta | Essayé en local sur de vraies alertes de DC1 (avec leur compte), WAF et Suricata. Les vraies alertes restent sur la machine, elles ne sont pas publiées |
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, confrontés à peu d'alertes réelles |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
 | Changer réellement un mot de passe depuis la commande proposée | Simulé avec `-WhatIf` sur DC1 |
