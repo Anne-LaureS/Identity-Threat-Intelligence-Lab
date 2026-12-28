@@ -66,7 +66,7 @@ d'administrateur. Le suivi reste dans le navigateur.
 | Écran | Ce qu'on y trouve |
 |---|---|
 | Accueil | Le problème, la méthode et les limites |
-| Vue d'ensemble | Chiffres clés, répartition par priorité, courbe par heure (si les alertes sont datées), alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
+| Vue d'ensemble | Chiffres clés, répartition par priorité, justesse du score d'après les avis, courbe par heure (si les alertes sont datées), alertes à traiter (score de 12 ou plus), stades de la Kill Chain, alertes reliées par la même adresse |
 | Alertes | File classée ou vue Wazuh seul, fiche (score, traitement, commandes, identité, Diamond Model, MITRE ATT&CK), export STIX et compte rendu PDF. Les répétitions d'une même alerte tiennent sur une ligne |
 | Identités | Les 92 identités d'IAM-Governance-Roadmap et les comptes techniques, avec un filtre sur chaque colonne |
 | Indicateurs | Adresses IP et techniques MITRE ATT&CK observées |

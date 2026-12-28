@@ -65,6 +65,21 @@ function priorities() {
   </section>`;
 }
 
+// Le score a-t-il vu juste ? Parmi les alertes notées, la part jugée justifiée dans chaque niveau.
+// Le niveau est celui d'avant les avis : sinon l'avis fausserait sa propre mesure.
+function accuracy() {
+  const judged = events.filter((e) => caseOf(e).verdict);
+  const rows = LEVELS.map(([key, label]) => {
+    const list = judged.filter((e) => tone(base.get(e).score) === key);
+    const right = list.filter((e) => caseOf(e).verdict === VERDICTS[0]).length;
+    return `<tr><td>${t(label)}</td><td>${list.length}</td><td>${right}</td><td>${list.length ? Math.round((100 * right) / list.length) + " %" : "-"}</td></tr>`;
+  });
+  return `<section class="panel"><h2>${t("Le score a-t-il vu juste ?")}</h2>
+    <small>${judged.length} / ${events.length} ${t("alertes notées")}</small>
+    ${judged.length ? table(["Niveau de priorité", "Alertes notées", "Justifiées", "Part justifiée"].map((h) => t(h)), rows)
+      : `<p>${t("Notez les alertes « Justifiée » ou « Faux positif » pour mesurer le classement.")}</p>`}</section>`;
+}
+
 // Courbe des alertes par heure. Sans assez de dates, rien n'est dessiné.
 function timeline() {
   const hours = {};
@@ -245,6 +260,7 @@ const TABS = {
              [people.length, "identités suivies"]])}
     ${priorities()}
     ${timeline()}
+    ${accuracy()}
     <div class="grid">
       <section class="panel"><h2>À traiter</h2>${events.some((e) => tone(e.priority.score) !== "low" && !closed(e)) ? "" : `<small>${t("Aucune alerte de niveau important à traiter.")}</small>`}<ol class="queue">${ranked().filter((e) => tone(e.priority.score) !== "low" && !closed(e)).map((e) => card(e, events.indexOf(e))).join("")}</ol></section>
       <section class="panel"><h2>Où en sont les attaques</h2>
