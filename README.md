@@ -57,9 +57,9 @@ de l'onglet Alertes montre la différence.
 Le board **n'exécute rien** : il est public et sans serveur, il ne doit détenir aucun identifiant
 d'administrateur. Le suivi reste dans le navigateur.
 
-![CTI Board, vue d'ensemble : chiffres clés, répartition par priorité et alertes dans le temps](assets/cti-board-ensemble.png)
+![CTI Board, vue d'ensemble : chiffres clés, justesse du score, répartition par priorité et alertes dans le temps](assets/cti-board-ensemble.png)
 
-<sub>Vue en local sur les vraies alertes du lab, limitée aux totaux. L'essentiel du volume vient d'une rafale de requêtes vue par le WAF. Le site en ligne affiche les alertes retranscrites, sans heure, donc sans courbe.</sub>
+<sub>Vue en local sur les vraies alertes du lab, limitée aux totaux, avec les avis donnés après traitement. L'essentiel du volume vient d'une rafale de requêtes vue par le WAF. Le site en ligne affiche les alertes retranscrites, sans heure, donc sans courbe.</sub>
 
 ![CTI Board, onglet Alertes : file classée et fiche détaillée](assets/cti-board-alertes.png)
 
