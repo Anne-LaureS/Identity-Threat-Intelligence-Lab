@@ -72,7 +72,9 @@ d'administrateur. Le suivi reste dans le navigateur.
 
 ### 👉 [Ouvrir CTI Board en ligne](https://anne-laures.github.io/Identity-Threat-Intelligence-Lab/)
 
-Français et anglais, avec une **visite guidée** (bouton en haut de l'application). Pour l'ouvrir sur sa machine, sans installation ni serveur :
+🧭 **Première fois ?** Le bouton **Visite guidée**, en haut de l'application, la présente en 8 étapes.
+
+Français et anglais. Pour l'ouvrir sur sa machine, sans installation ni serveur :
 
 ```bash
 git clone https://github.com/Anne-LaureS/Identity-Threat-Intelligence-Lab.git
@@ -335,6 +337,7 @@ Identity-Threat-Intelligence-Lab/
 │   ├── priority.py   # classement des alertes, point par point
 │   ├── build_board.py # données de CTI Board
 │   ├── commands.py   # commandes proposées à l'analyste
+│   ├── okta_live.py  # utilisateurs et rôles lus dans Okta
 │   └── export_stix.py # export STIX 2.1
 ├── data/             # alertes retranscrites, identités de Governance et comptes techniques
 ├── docs/             # CTI Board (ouvrir docs/index.html)
