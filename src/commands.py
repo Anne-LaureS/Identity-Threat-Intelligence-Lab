@@ -22,7 +22,7 @@ COMMANDS = {
     "100313": [("Lister les suppressions dans le journal Okta",
                 'curl -G "https://$OKTA_DOMAIN/api/v1/logs" --data-urlencode '
                 "'filter=eventType eq \"user.lifecycle.delete.initiated\"' " + OKTA)],
-    "100502": [("Bloquer l'adresse sur la VM cible", "sudo iptables -I INPUT -s {ip} -j DROP")],
+    "100502": [("Bloquer l'adresse sur la VM cible", "sudo iptables -I DOCKER-USER -s {ip} -j DROP")],
 }
 
 
