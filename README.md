@@ -341,6 +341,7 @@ Identity-Threat-Intelligence-Lab/
 │   ├── build_board.py # données de CTI Board
 │   ├── commands.py   # commandes proposées à l'analyste
 │   ├── okta_live.py  # utilisateurs et rôles lus dans Okta
+│   ├── lab.ps1        # démarre ou arrête le lab et rafraîchit les alertes
 │   ├── actualiser.sh # alertes de Wazuh -> données locales du board
 │   └── export_stix.py # export STIX 2.1
 ├── data/             # alertes retranscrites, identités de Governance et comptes techniques
@@ -516,20 +517,32 @@ note `1` sans aucune clé, ajouter `--simulate-otx examples/otx-simule.json` à 
 ## Niveau 3 : sur de vraies alertes
 
 Il faut le cluster de
-[Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) démarré.
+[Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab) déjà créé.
 
-**Voir ses alertes dans CTI Board**, depuis la racine du dépôt :
+**Tout en une commande**, depuis Windows, à la racine du dépôt :
+
+```powershell
+.\src\lab.ps1            # démarre Docker, DC1 et le cluster puis rafraîchit les alertes toutes les 5 minutes
+.\src\lab.ps1 -Arret     # arrête le cluster, DC1 et Docker
+```
+
+Le script démarre Docker Desktop, la VM DC1 (VMware) et les nœuds du cluster, attend les deux managers Wazuh
+puis lance `src/actualiser.sh`. `-Minutes 15` change l'intervalle et `-SansDC1` laisse DC1 éteint. Les chemins
+de DC1 et des logiciels sont ceux de ce lab : les adapter avec `-Dc1Vmx`, `-Vmware` et `-DockerDesktop`. Un
+raccourci Windows vers cette commande permet de tout lancer d'un double-clic.
+
+**Si le cluster tourne déjà**, le script bash suffit :
 
 ```bash
 bash src/actualiser.sh       # une fois
 bash src/actualiser.sh 5     # toutes les 5 minutes, jusqu'à Ctrl+C
 ```
 
-Le script récupère les alertes sur les deux managers, y compris les jours précédents, reconstruit le board
-puis supprime son fichier temporaire. Ouvrir `docs/index.html` sur sa machine : le pied de page indique
-« Données locales » et la page se recharge quand on revient sur son onglet. Ces alertes sont écrites dans
-`docs/data/local.js`, ignoré par Git : elles ne sont jamais publiées. Supprimer ce fichier pour revenir
-aux données du lab.
+Il récupère les alertes sur les deux managers, y compris les jours précédents, reconstruit le board puis
+supprime son fichier temporaire. Ouvrir `docs/index.html` sur sa machine : le pied de page indique « Données
+locales » et la page se recharge quand on revient sur son onglet. Ces alertes sont écrites dans
+`docs/data/local.js`, ignoré par Git : elles ne sont jamais publiées. Supprimer ce fichier pour revenir aux
+données du lab.
 
 **Rôles Okta (facultatif)** : définir le domaine et le jeton avant de lancer le script. Les rôles hérités
 d'un groupe ne sont pas lus.
