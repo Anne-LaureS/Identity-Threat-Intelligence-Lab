@@ -109,12 +109,13 @@ function treatment(e) {
     <div class="choice">${STATES.map((s) => button("state", s, item.state === s)).join("")}</div>
     ${(e.actions || []).map(([kind, text], i) => `<label class="task"><input type="checkbox" data-done="${i}" ${item.done.includes(i) ? "checked" : ""}>
       <span><b>${esc(t(kind))}</b> : <span>${esc(t(text))}</span></span></label>`).join("")}
-    ${(e.commands || []).length ? `<h3>Commandes à lancer soi-même</h3><small>Proposées par le lab, non testées. À relire avant de les lancer avec ses propres droits.</small>
+    ${(e.commands || []).length ? `<h3>Commandes à lancer soi-même</h3><small>Proposées par le lab, pas toutes testées. À relire avant de les lancer avec ses propres droits.</small>
     ${e.commands.map(([label, command], i) => `<div class="cmd"><small>${esc(t(label))}</small><code>${esc(command)}</code><button class="btn" type="button" data-copy="${i}">Copier</button></div>`).join("")}` : ""}
     <h3>Commentaire</h3>
     <textarea id="comment" rows="2" aria-label="Commentaire">${esc(item.comment)}</textarea>
     <h3>Avis après traitement</h3>
-    <div class="choice">${VERDICTS.map((v) => button("verdict", v, item.verdict === v)).join("")}</div>`;
+    <div class="choice">${VERDICTS.map((v) => button("verdict", v, item.verdict === v)).join("")}</div>
+    <div class="save"><button class="btn glow" id="save" type="button">Enregistrer</button><small id="saved" role="status"></small></div>`;
 }
 
 // Compte rendu de ce qui a été fait : une page autonome, lisible et imprimable en PDF.
@@ -331,6 +332,13 @@ view.addEventListener("click", (event) => {
   const current = events[wanted];
   if (id === "stix") return download("cti-board-stix.json", window.CTI_STIX);
   if (id === "report") return printReport();
+  if (id === "save") {
+    // Statut, avis et mesures sont déjà gardés à chaque clic ; le bouton ajoute le commentaire et le confirme.
+    const comment = document.getElementById("comment").value;
+    if (comment !== caseOf(current).comment || !cases[current.event_id]) record(current, { comment }, "Commentaire");
+    document.getElementById("saved").textContent = `${t("Enregistré dans ce navigateur à")} ${new Date().toLocaleTimeString().slice(0, 5)}`;
+    return;
+  }
   if (dataset.mode) {
     wazuhOnly = dataset.mode === "wazuh";
     showQueue();

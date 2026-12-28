@@ -16,7 +16,7 @@ COMMANDS = {
     "100211": [("Retirer le compte du groupe",
                 "Remove-ADGroupMember -Identity PAM-Privileged-Test -Members {account}"),
                ("Retrouver qui a fait l'ajout",
-                "Get-WinEvent -ComputerName DC1 -FilterHashtable @{{LogName='Security';Id=4728,4732,4756}} -MaxEvents 20")],
+                "Get-WinEvent -ComputerName DC1 -FilterHashtable @{{LogName='Security';Id=4728,4732,4756}} -MaxEvents 20 | Format-List TimeCreated, Message")],
     "100312": [("Révoquer les sessions et les jetons Okta",
                 'curl -X DELETE "https://$OKTA_DOMAIN/api/v1/users/<identifiant>/sessions?oauthTokens=true" ' + OKTA)],
     "100313": [("Lister les suppressions dans le journal Okta",

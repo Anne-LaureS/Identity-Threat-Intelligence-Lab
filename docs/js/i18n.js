@@ -113,7 +113,7 @@ const EN = {
   "En cours": "In progress",
   "Traitée": "Closed",
   "Commandes à lancer soi-même": "Commands to run yourself",
-  "Proposées par le lab, non testées. À relire avant de les lancer avec ses propres droits.": "Suggested by the lab, not tested. Review them before running with your own rights.",
+  "Proposées par le lab, pas toutes testées. À relire avant de les lancer avec ses propres droits.": "Suggested by the lab, not all tested. Review them before running with your own rights.",
   "Copier": "Copy",
   "Commentaire": "Comment",
   "Afficher les alertes traitées": "Show closed alerts",
@@ -136,7 +136,7 @@ const EN = {
   "Bloquer l'adresse sur la VM cible": "Block the address on the target VM",
   "6. Traiter": "6. Handle",
   "Suivre l'alerte, préparer la commande et garder la trace.": "Track the alert, prepare the command and keep a record.",
-  "Le board n'exécute rien. Les commandes proposées ne sont pas encore testées.": "The board runs nothing. The suggested commands are not tested yet.",
+  "Le board n'exécute rien. Les commandes proposées ne sont pas toutes testées.": "The board runs nothing. Not every suggested command has been tested.",
   "Application de service Okta": "Okta service application",
   "Propriétaire : Lucas Baron": "Owner: Lucas Baron",
   "Revue des accès : Conforme": "Access review: compliant",
@@ -155,6 +155,8 @@ const EN = {
   "Toutes les alertes": "All alerts",
   "Alertes traitées ou commentées": "Handled or commented alerts",
   "Document produit par CTI Board, lab expérimental. L'outil n'exécute aucune commande.": "Produced by CTI Board, an experimental lab. The tool runs no command.",
+  "Enregistrer": "Save",
+  "Enregistré dans ce navigateur à": "Saved in this browser at",
 };
 const LANG = (() => {
   const asked = new URLSearchParams(location.search).get("lang");

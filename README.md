@@ -557,7 +557,7 @@ Le pipeline, CTI Board et les deux sources externes fonctionnent. Voici ce qui r
 | Publier des alertes venues du SIEM avec leur compte | Essayé en local sur de vraies alertes WAF et Suricata, sans compte. Restent celles de DC1 et d'Okta |
 | Ajuster le score et les seuils de notation | Barèmes choisis pour le lab, pas encore confrontés à des alertes réelles avec un compte ni corrigés par les avis |
 | Importer l'export STIX dans une plateforme comme OpenCTI | Fichier validé, import non essayé |
-| Essayer les commandes proposées sur le cluster | Écrites, non testées |
+| Essayer toutes les commandes proposées | Sur DC1 : session, auteur d'un ajout et retrait du groupe testés, mot de passe simulé avec `-WhatIf`. Restent `logoff`, Okta et `iptables` |
 | Lire les identités et les rôles dans Okta en direct | Les identités viennent d'un export d'IAM-Governance-Roadmap |
 | Renvoyer le résultat vers IAM-Governance-Roadmap | Le JSON est produit, Governance ne le lit pas encore |
 | Ajouter une visite guidée et une vidéo de démonstration | À venir quand l'application sera plus aboutie |
